@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Denko Cards">
 <title>Denko Cards Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +28,7 @@ body{font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;backgroun
 .cs-bg,.cs-bgimg,.cs-tex{position:absolute;inset:0;pointer-events:none}
 .cs-bg{background:var(--bg1)}
 .cs-bgimg{inset:-24px;background-size:cover;background-position:center}
-/* Textures (overlayable on any background) */
+/* Textures */
 .cs-tex.grid{background-image:linear-gradient(var(--tx) 1px,transparent 1px),linear-gradient(90deg,var(--tx) 1px,transparent 1px);background-size:28px 28px}
 .cs-tex.dots{background-image:radial-gradient(var(--tx) 1.5px,transparent 1.5px);background-size:20px 20px}
 .cs-tex.stripes{background-image:repeating-linear-gradient(45deg,var(--tx) 0,var(--tx) 1px,transparent 0,transparent 14px)}
@@ -32,6 +36,9 @@ body{font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;backgroun
 .cs-tex.mesh{background:radial-gradient(circle at 12% 8%,var(--bg2),transparent 48%),radial-gradient(circle at 90% 82%,var(--bc),transparent 52%)}
 .cs-tex.grain::after{content:"";position:absolute;inset:0;opacity:.38;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
 .cs-in{position:relative;z-index:1;width:100%;max-width:460px;margin:0 auto;padding-bottom:32px;flex:1;display:flex;flex-direction:column}
+.cs-topact{position:absolute;top:14px;right:14px;z-index:5;display:flex;gap:8px}
+.cs-pillbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.55);color:#fff;font-family:'Inter',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cs-pillbtn:active{transform:scale(.95)}
 .cs-av{object-fit:cover;border:4px solid var(--bg1);box-shadow:0 4px 16px #0004;display:block}
 .cs-btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:54px;padding:.8rem 1rem;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;box-sizing:border-box;text-align:center;transition:transform .12s ease,opacity .15s ease}
 .cs-btn:active{transform:scale(.98)}
@@ -45,12 +52,16 @@ body{font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;backgroun
 .cs-gal img{width:100%;height:100%;object-fit:cover;display:block}
 .cs-hero{position:relative;height:280px;background-size:cover;background-position:center}
 .cs-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78),transparent 65%)}
-/* Reactions & Denko Branding */
+/* Reactions & Share Bar */
 .cs-react{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:20px 20px 0}
 .cs-rbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;border:1px solid var(--tx);background:var(--tx2);color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);transition:transform .12s ease}
 .cs-rbtn:active{transform:scale(.92)}
 .cs-rbtn.voted{border-color:var(--bc);box-shadow:0 0 0 1px var(--bc)}
-.cs-brand{margin:28px 20px 0;padding:16px;border-radius:18px;background:var(--tx2);border:1px solid var(--tx);text-align:center;backdrop-filter:blur(10px)}
+.cs-sharebar{display:flex;justify-content:center;gap:10px;padding:16px 20px 0;flex-wrap:wrap}
+.cs-sbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;border:1px solid var(--tx);background:var(--tx2);color:inherit;font-family:'Inter',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;backdrop-filter:blur(8px)}
+.cs-sbtn:active{transform:scale(.96)}
+/* Denko Branding */
+.cs-brand{margin:24px 20px 0;padding:16px;border-radius:18px;background:var(--tx2);border:1px solid var(--tx);text-align:center;backdrop-filter:blur(10px)}
 .cs-brand-title{font-family:'Syne','Montserrat',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;margin:0}
 .cs-brand-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:9px 16px;border-radius:999px;background:#25D366;color:#052e16;font-family:'Inter',sans-serif;font-size:.82rem;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(37,211,102,.35)}
 /* Lightbox & Modal */
@@ -63,9 +74,10 @@ body{font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;backgroun
 .lb-cap{margin:0;padding:8px 16px;text-align:center;font-size:.9rem;min-height:1.4em}
 .lb-nav{display:flex;justify-content:center;align-items:center;gap:18px;padding:0 0 18px}
 .lb-nav button{width:48px;height:48px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:1.6rem}
-.lb.md{align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
-.mbox{background:#fff;color:#1b2430;border-radius:20px;padding:22px;width:min(90vw,340px);text-align:center}
-.mbox button{border:0;border-radius:12px;background:#0f766e;color:#fff;padding:.7rem 1rem;font-weight:600;margin:6px 4px 0}
+.lb.md{align-items:center;justify-content:center;background:rgba(0,0,0,.65);padding:16px}
+.mbox{background:#fff;color:#1b2430;border-radius:20px;padding:22px;width:min(92vw,350px);text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.mbox button{border:0;border-radius:12px;background:#0f766e;color:#fff;padding:.65rem 1rem;font-weight:600;margin:6px 4px 0}
+.mbox button.sec-b{background:#e2e8f0;color:#1e293b}
 </style>
 </head>
 <body>
@@ -98,6 +110,76 @@ const fb = initializeApp(firebaseConfig);
 const auth = getAuth(fb), db = getFirestore(fb);
 const $ = (s, r = document) => r.querySelector(s);
 const app = $("#app");
+
+/* ---------- PWA / Installable App Setup ---------- */
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.querySelectorAll("[data-install-btn]").forEach(b => b.hidden = false);
+});
+
+function setupPWA(title = "Denko Cards", iconUrl = "", themeColor = "#0f172a") {
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  // Update theme-color & Apple title
+  const tcMeta = document.querySelector('meta[name="theme-color"]');
+  if (tcMeta) tcMeta.content = themeColor;
+  const apMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (apMeta) apMeta.content = title.slice(0, 24);
+
+  // Build fallback SVG app icon if no photo provided
+  const fallbackSvg = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="${themeColor}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="220">${(title || "D")[0].toUpperCase()}</text></svg>`);
+  const appIcon = iconUrl || fallbackSvg;
+
+  // Set apple-touch-icon
+  let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+  if (!appleLink) { appleLink = document.createElement("link"); appleLink.rel = "apple-touch-icon"; document.head.appendChild(appleLink); }
+  appleLink.href = appIcon;
+
+  // Generate dynamic Web App Manifest
+  const manifest = {
+    name: title,
+    short_name: title.slice(0, 16),
+    start_url: location.href,
+    scope: location.origin + location.pathname,
+    display: "standalone",
+    background_color: themeColor,
+    theme_color: themeColor,
+    icons: [{ src: appIcon, sizes: "512x512", type: iconUrl ? "image/png" : "image/svg+xml", purpose: "any maskable" }]
+  };
+  let mLink = document.querySelector('link[rel="manifest"]');
+  if (!mLink) { mLink = document.createElement("link"); mLink.rel = "manifest"; document.head.appendChild(mLink); }
+  mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+
+  // Register lightweight inline Service Worker (enables Chrome/Android native install prompt)
+  if ("serviceWorker" in navigator) {
+    const swCode = `self.addEventListener('fetch', e => {});`;
+    const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
+    navigator.serviceWorker.register(swUrl).catch(() => {});
+  }
+}
+
+async function triggerInstall(opener, appName = "this page") {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") toast("Installed to your home screen!");
+    deferredInstallPrompt = null;
+    return;
+  }
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const { o, close } = overlay(`<div class="mbox">
+    <h2 style="margin:0 0 8px;font-size:1.15rem;font-weight:800">Install ${esc(appName)} as App</h2>
+    ${isIOS
+      ? `<p style="font-size:.9rem;line-height:1.5;color:#334155;margin:0 0 12px">1. Tap the <b>Share</b> button (square with arrow) at the bottom of Safari.<br>2. Scroll down and tap <b>Add to Home Screen</b>.</p>`
+      : `<p style="font-size:.9rem;line-height:1.5;color:#334155;margin:0 0 12px">Open your browser menu (<b>⋮</b> or <b>•••</b>) and tap <b>Install app</b> or <b>Add to Home screen</b>.</p>`}
+    <button data-x>Got it</button>
+  </div>`, opener, "md");
+  o.onclick = e => { if (e.target === o || e.target.closest("[data-x]")) close(); };
+  $("[data-x]", o).focus();
+}
 
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -132,7 +214,9 @@ const IC = {
   wallet: "M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4h-4z",
   link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
   menu: "M4 3h12a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2zM8 7h6M8 11h6",
-  check: "M20 6L9 17l-5-5"
+  check: "M20 6L9 17l-5-5",
+  share: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13",
+  install: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"
 };
 const icon = (n, sz = 22) => `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n] || IC.link}"/></svg>`;
 const LT = {
@@ -216,7 +300,7 @@ const TEMPLATES = {
   streetwear: { label: "Streetwear Bold", mode: "profile", profileType: "personal", theme: { ...DT, align: "left", avatarShape: "rounded", bgType: "solid", bg1: "#111111", bg2: "#222222", texture: "grid", btnShape: "sharp", btnFill: "shadow", btnColor: "#a3e635", btnText: "#111111", textColor: "#ffffff", font: "space" } }
 };
 
-/* ---------- overlays (lightbox + modal) ---------- */
+/* ---------- overlays (lightbox, share modal, wifi modal) ---------- */
 function overlay(inner, opener, cls = "") {
   const o = document.createElement("div");
   o.className = "lb " + cls; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.innerHTML = inner;
@@ -247,10 +331,29 @@ function lightbox(items, start, opener) {
 }
 function wifiModal(l, opener) {
   const open = l.sec === "nopass";
-  const { o, close } = overlay(`<div class="mbox"><h2 style="margin:0 0 8px;font-size:1.2rem">${esc(l.ssid || "Wi-Fi")}</h2>${open ? "<p>Open network, no password.</p>" : `<p style="font-family:ui-monospace,monospace;font-size:1.1rem;word-break:break-all;margin:0 0 6px">${esc(l.pw)}</p><button data-cp>Copy password</button>`}<div id="qr" style="display:flex;justify-content:center;margin-top:14px"></div><button data-x>Close</button></div>`, opener, "md");
+  const { o, close } = overlay(`<div class="mbox"><h2 style="margin:0 0 8px;font-size:1.2rem">${esc(l.ssid || "Wi-Fi")}</h2>${open ? "<p>Open network, no password.</p>" : `<p style="font-family:ui-monospace,monospace;font-size:1.1rem;word-break:break-all;margin:0 0 6px">${esc(l.pw)}</p><button data-cp>Copy password</button>`}<div id="qr" style="display:flex;justify-content:center;margin-top:14px"></div><button data-x class="sec-b">Close</button></div>`, opener, "md");
   o.onclick = e => { if (e.target === o || e.target.closest("[data-x]")) close(); if (e.target.closest("[data-cp]")) copy(l.pw || "", "Password copied"); };
   const q = s => String(s).replace(/([\\;,:"])/g, "\\$1");
   if (window.QRCode && l.ssid) new QRCode($("#qr", o), { text: `WIFI:T:${open ? "nopass" : l.sec || "WPA"};S:${q(l.ssid)};P:${q(l.pw || "")};;`, width: 180, height: 180 });
+  $("[data-x]", o).focus();
+}
+async function shareProfile(d, slug, opener) {
+  const url = slug ? cardUrl(slug) : location.href;
+  const title = d.name || "Denko Card";
+  const text = `Check out ${title}'s digital NFC profile:`;
+  if (navigator.share) {
+    try { await navigator.share({ title, text, url }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const { o, close } = overlay(`<div class="mbox">
+    <h2 style="margin:0 0 6px;font-size:1.15rem;font-weight:800">Share ${esc(title)}</h2>
+    <p style="margin:0 0 12px;font-size:.82rem;color:#64748b">Scan QR code or copy link to share</p>
+    <div id="sqr" style="display:flex;justify-content:center;margin-bottom:14px"></div>
+    <p style="font-size:.78rem;background:#f1f5f9;padding:8px 10px;border-radius:10px;word-break:break-all;margin:0 0 10px;color:#334155">${esc(url)}</p>
+    <button data-cp>Copy Link</button>
+    <button data-x class="sec-b">Close</button>
+  </div>`, opener, "md");
+  o.onclick = e => { if (e.target === o || e.target.closest("[data-x]")) close(); if (e.target.closest("[data-cp]")) copy(url, "Profile link copied!"); };
+  if (window.QRCode) new QRCode($("#sqr", o), { text: url, width: 180, height: 180 });
   $("[data-x]", o).focus();
 }
 function vcard(d, l) {
@@ -304,6 +407,9 @@ function renderCard(d, o = {}) {
   }
   if (t.texture && t.texture !== "none") bgL += `<div class="cs-tex ${esc(t.texture)}"></div>`;
 
+  /* top floating share button */
+  const topActions = `<div class="cs-topact"><button type="button" data-act="share" class="cs-pillbtn" aria-label="Share profile">${icon("share", 14)}<span>Share</span></button></div>`;
+
   /* header & Smart Personal vs Business info */
   const sz = { sm: 72, md: 96, lg: 128 }[t.avatarSize] || 96, sh = { circle: "50%", rounded: "24%" }[t.avatarShape];
   const showAv = t.avatarShape !== "hidden", ph = safeUrl(d.photoUrl), bn = safeUrl(d.bannerUrl);
@@ -327,7 +433,7 @@ function renderCard(d, o = {}) {
     head = `<header><div class="cs-hero" style="background-color:${bc};${bn ? `background-image:url('${cssUrl(thumb(bn, 1000))}')` : ""}"><div style="position:absolute;left:20px;right:20px;bottom:18px;color:#fff;text-shadow:0 1px 8px #0009">${av ? `<div>${av}</div>` : ""}${nb}</div></div><div style="padding:0 20px 20px">${bio}</div></header>`;
   } else {
     const c = t.align !== "left";
-    head = `<header style="text-align:${c ? "center" : "left"}">${bn ? `<div style="height:150px;background:url('${cssUrl(thumb(bn, 1000))}') center/cover;border-radius:0 0 28px 28px"></div>` : ""}<div style="padding:0 20px 20px;margin-top:${bn && showAv ? -sz / 2 : 24}px">${av ? `<div style="${c ? "margin:0 auto;" : ""}width:${sz}px">${av}</div>` : ""}${nb}${bio}</div></header>`;
+    head = `<header style="text-align:${c ? "center" : "left"}">${bn ? `<div style="height:150px;background:url('${cssUrl(thumb(bn, 1000))}') center/cover;border-radius:0 0 28px 28px"></div>` : ""}<div style="padding:0 20px 20px;margin-top:${bn && showAv ? -sz / 2 : 34}px">${av ? `<div style="${c ? "margin:0 auto;" : ""}width:${sz}px">${av}</div>` : ""}${nb}${bio}</div></header>`;
   }
 
   /* mode blocks */
@@ -366,6 +472,13 @@ function renderCard(d, o = {}) {
   const voted = o.voted || {};
   const rxBar = d.showReactions === false ? "" : `<div class="cs-react" aria-label="Visitor reactions">${REACTS.map(([k, em]) => `<button type="button" data-react="${k}" class="cs-rbtn${voted[k] ? " voted" : ""}"><span>${em}</span><span data-rc="${k}">${rxCounts[k] || 0}</span></button>`).join("")}</div>`;
 
+  /* share & install action bar */
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const shareInstallBar = `<div class="cs-sharebar">
+    <button type="button" data-act="share" class="cs-sbtn">${icon("share", 16)}<span>Share Profile</span></button>
+    ${isStandalone ? "" : `<button type="button" data-act="install" class="cs-sbtn">${icon("install", 16)}<span>Save as App</span></button>`}
+  </div>`;
+
   /* bold Denko Cards footer + WhatsApp Order link */
   const footer = `<footer class="cs-brand">
     <p class="cs-brand-title">DENKO CARDS</p>
@@ -374,7 +487,7 @@ function renderCard(d, o = {}) {
   </footer>`;
 
   const fontCss = (FONTS[t.font] || FONTS.jakarta).css;
-  return `<div class="cs-root" style="min-height:${o.h || "100vh"};font-family:${fontCss};color:${tc};--bg1:${bg1};--bg2:${bg2};--bc:${bc};--tx:${tc}26;--tx2:${tc}12">${bgL}<div class="cs-in">${head}${top}<div class="${t.btnLayout === "grid" ? "cs-grid" : "cs-stack"}" style="padding:0 20px">${main}${lk}</div>${gal}${rxBar}<div style="margin-top:auto">${footer}</div></div></div>`;
+  return `<div class="cs-root" style="min-height:${o.h || "100vh"};font-family:${fontCss};color:${tc};--bg1:${bg1};--bg2:${bg2};--bc:${bc};--tx:${tc}26;--tx2:${tc}12">${bgL}<div class="cs-in">${topActions}${head}${top}<div class="${t.btnLayout === "grid" ? "cs-grid" : "cs-stack"}" style="padding:0 20px">${main}${lk}</div>${gal}${rxBar}${shareInstallBar}<div style="margin-top:auto">${footer}</div></div></div>`;
 }
 
 function wireCard(root, d, slug = "") {
@@ -385,6 +498,8 @@ function wireCard(root, d, slug = "") {
       if (a === "vcard") vcard(d, d.links[i]);
       if (a === "wifi") wifiModal(d.links[i], el);
       if (a === "gal") lightbox((d.gallery || []).filter(x => safeUrl(x.url)), i, el);
+      if (a === "share") shareProfile(d, slug, el);
+      if (a === "install") triggerInstall(el, d.name || "this profile");
       return;
     }
     const rb = e.target.closest("[data-react]");
@@ -415,8 +530,10 @@ async function showPublic(slug) {
     let rx = {};
     try { const rSnap = await getDoc(doc(db, "reactions", slug)); if (rSnap.exists()) rx = rSnap.data(); } catch {}
     const voted = JSON.parse(localStorage.getItem(`denko_rx_${slug}`) || "{}");
+    const bgHex = col(d.theme?.bg1, DT.bg1);
     document.title = `${d.name || "Card"} — Denko Cards`;
-    document.body.style.background = col(d.theme?.bg1, DT.bg1);
+    document.body.style.background = bgHex;
+    setupPWA(d.name || "Denko Card", safeUrl(d.photoUrl) ? thumb(safeUrl(d.photoUrl), 512) : "", bgHex);
     app.innerHTML = renderCard(d, { reactions: rx, voted });
     wireCard(app, d, slug);
   } catch {
@@ -494,7 +611,9 @@ function showLogin(msg = "") {
   $("#go").onclick = go; $("#pw").onkeydown = e => e.key === "Enter" && go();
 }
 async function showList() {
-  app.innerHTML = `<div class="mx-auto max-w-3xl p-4"><div class="flex items-center justify-between"><h1 class="text-xl font-bold">Denko Cards Studio</h1><div class="flex gap-2"><button id="new" class="btn bg-teal-700 text-white">New card</button><button id="out" class="btn border border-slate-300 bg-white">Sign out</button></div></div><div id="list" class="mt-4 space-y-2"><p class="text-slate-500">Loading…</p></div></div>`;
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  app.innerHTML = `<div class="mx-auto max-w-3xl p-4"><div class="flex flex-wrap items-center justify-between gap-2"><h1 class="text-xl font-bold">Denko Cards Studio</h1><div class="flex flex-wrap gap-2">${isStandalone ? "" : `<button id="instAdmin" class="btn border border-teal-700 bg-teal-50 text-teal-800">Install App</button>`}<button id="new" class="btn bg-teal-700 text-white">New card</button><button id="out" class="btn border border-slate-300 bg-white">Sign out</button></div></div><div id="list" class="mt-4 space-y-2"><p class="text-slate-500">Loading…</p></div></div>`;
+  if ($("#instAdmin")) $("#instAdmin").onclick = e => triggerInstall(e.currentTarget, "Denko Cards Studio");
   $("#new").onclick = () => { S = blank(); isNew = true; showEditor(); };
   $("#out").onclick = () => signOut(auth);
   try {
@@ -530,7 +649,7 @@ function showEditor() {
     <div class="flex flex-wrap gap-2"><button id="save" class="btn bg-teal-700 text-white">Save card</button><button id="copyurl" class="btn border border-slate-300 bg-white">Copy NFC URL</button>${isNew ? "" : `<button id="del" class="btn border border-red-300 bg-white text-red-700">Delete</button>`}</div>
   </div><div class="lg:sticky lg:top-4 lg:self-start"><p class="mb-2 text-center text-xs font-semibold text-slate-500">LIVE PREVIEW</p><div class="mx-auto w-[360px] max-w-full overflow-hidden rounded-[2rem] border-[10px] border-slate-900 bg-white shadow-lg"><div id="preview" class="h-[660px] overflow-y-auto"></div></div></div></div>`;
 
-  const draw = () => { const p = $("#preview"), top = p.scrollTop; p.innerHTML = renderCard(S, { h: "100%" }); wireCard(p, S); p.scrollTop = top; };
+  const draw = () => { const p = $("#preview"), top = p.scrollTop; p.innerHTML = renderCard(S, { h: "100%" }); wireCard(p, S, S.slug); p.scrollTop = top; };
   const vis = () => {
     document.querySelectorAll("[data-bg]").forEach(w => w.hidden = !w.dataset.bg.split(",").includes(S.theme.bgType));
     document.querySelectorAll("[data-ptype]").forEach(w => w.hidden = w.dataset.ptype !== (S.profileType || "personal"));
@@ -623,7 +742,9 @@ function showEditor() {
 /* ---------- router ---------- */
 const params = new URLSearchParams(location.search);
 if (params.get("admin") === "true") {
-  document.title = "Denko Cards Admin"; showLogin();
+  document.title = "Denko Cards Admin";
+  setupPWA("Denko Cards Studio", "", "#0f766e");
+  showLogin();
   onAuthStateChanged(auth, u => {
     if (!u) { const m = lastMsg; lastMsg = ""; return showLogin(m); }
     if (u.uid !== ADMIN_UID) { lastMsg = `This account isn't authorized. Its UID is ${u.uid}.`; return signOut(auth); }
