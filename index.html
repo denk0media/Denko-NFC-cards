@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Studio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#eef0ec;color:#1b2430}
+  .inp{width:100%;border:1px solid #cfd5cc;border-radius:.6rem;padding:.55rem .7rem;background:#fff;font-size:.9rem}
+  .inp:focus,button:focus-visible,a:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
+  .lbl{display:block;font-size:.8rem;font-weight:600;margin:.8rem 0 .25rem;color:#3b4654}
+  .btn{border-radius:.7rem;padding:.55rem 1rem;font-weight:600;font-size:.9rem}
+  .card-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.85rem 1rem;border-radius:1rem;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-full hidden z-50"></div>
+
+<script type="module">
+/* ============================================================
+   CONFIGURATION — paste your values here
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCasw9_xud-YY7BsMMY38APrRU8sSPD5fk",
+  authDomain: "denko-cards.firebaseapp.com",
+  projectId: "denko-cards",
+  storageBucket: "denko-cards.firebasestorage.app",
+  messagingSenderId: "297118927479",
+  appId: "1:297118927479:web:93818b8ffb072f7dc51472"
+};
+// Your Firebase Auth UID (not your email). Sign in once at ?admin=true and the screen will show it.
+const ADMIN_UID = "oVdiZmD7puS6evqxp0UOeBLQP0w2";
+const CLOUD_NAME = "wg7xzjtk";
+const UPLOAD_PRESET = "nfc_cards";
+/* ============================================================ */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb), db = getFirestore(fb);
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const safeUrl = u => { u = String(u || "").trim(); return /^(https?:|mailto:|tel:)/i.test(u) ? u : (u && /^[\w.-]+\.[a-z]{2,}/i.test(u) ? "https://" + u : ""); };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), 2200); };
+const slugify = s => s.toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+const copy = async (text, msg) => { try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); } toast(msg); };
+const cardUrl = slug => `${location.origin}${location.pathname}?card=${encodeURIComponent(slug)}`;
+
+/* ---------- Card renderer (shared by public page and live preview) ---------- */
+function parseLines(txt) {
+  return String(txt || "").split("\n").map(l => l.split("|").map(x => x.trim())).filter(p => p[0] && p[1]).map(p => ({ label: p[0], url: safeUrl(p[1]) })).filter(p => p.url);
+}
+function renderCard(d) {
+  const a = /^#[0-9a-f]{6}$/i.test(d.accent) ? d.accent : "#0f766e";
+  const btn = (href, label, solid = true, extra = "") => href ? `<a href="${esc(href)}" target="_blank" rel="noopener" ${extra} class="card-btn" style="${solid ? `background:${a};color:#fff` : `border:2px solid ${a};color:${a};background:#fff`}">${esc(label)}</a>` : "";
+  let body = "";
+  if (d.mode === "portfolio") {
+    body += `<button data-act="vcard" class="card-btn" style="background:${a};color:#fff">Save contact</button>`;
+    body += parseLines(d.links).map(l => btn(l.url, l.label, false)).join("");
+    const soc = parseLines(d.socials);
+    if (soc.length) body += `<div class="flex flex-wrap justify-center gap-3 pt-2">${soc.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(s.label)}" title="${esc(s.label)}" class="flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm font-semibold text-white" style="background:${a}">${esc(s.label)}</a>`).join("")}</div>`;
+  }
+  if (d.mode === "restaurant") {
+    const pdf = safeUrl(d.menuPdfUrl);
+    body += btn(pdf, "View menu") + (pdf ? `<button data-act="embed" class="card-btn" style="border:2px solid ${a};color:${a};background:#fff">Show menu here</button><iframe id="menuFrame" class="hidden w-full rounded-xl border" style="height:70vh" src="about:blank" data-src="${esc(pdf)}" title="Menu"></iframe>` : "");
+    body += btn(safeUrl(d.orderUrl), "Order on WhatsApp", true);
+    if (d.hours) body += `<div class="rounded-2xl bg-white p-4 text-left shadow-sm"><p class="mb-1 font-semibold">Opening hours</p><p class="whitespace-pre-line text-sm text-slate-600">${esc(d.hours)}</p></div>`;
+    if (d.address) body += `<p class="text-sm text-slate-600">${esc(d.address)}</p>`;
+    body += btn(safeUrl(d.mapsUrl), "Open in Google Maps", false);
+    if (d.phone) body += btn("tel:" + d.phone.replace(/[^\d+]/g, ""), "Call " + d.phone, false);
+  }
+  if (d.mode === "event") {
+    const dt = d.eventDate ? new Date(d.eventDate) : null;
+    body += `<div class="rounded-2xl bg-white p-5 shadow-sm"><p class="text-xl font-bold">${esc(d.eventTitle || d.name)}</p>
+      ${dt && !isNaN(dt) ? `<p class="mt-2 font-semibold" style="color:${a}">${esc(dt.toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"}))}</p><p class="text-slate-600">${esc(dt.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}))}</p>` : ""}
+      ${d.venue ? `<p class="mt-3 text-slate-700">${esc(d.venue)}</p>` : ""}
+      ${d.dressCode ? `<p class="mt-3 text-sm text-slate-500">Dress code: <span class="font-semibold text-slate-700">${esc(d.dressCode)}</span></p>` : ""}</div>`;
+    body += btn(safeUrl(d.rsvpUrl), "RSVP") + btn(safeUrl(d.mapsUrl), "Venue on Google Maps", false);
+  }
+  if (d.mode === "wifi") {
+    body += `<div class="rounded-2xl bg-white p-5 text-left shadow-sm"><p class="text-xs text-slate-500">Network</p><p class="mb-3 break-all text-lg font-bold">${esc(d.ssid)}</p>
+      <p class="text-xs text-slate-500">Password</p><p class="break-all font-mono text-lg">${d.wifiSecurity === "nopass" ? "None" : esc(d.wifiPassword)}</p></div>`;
+    if (d.wifiSecurity !== "nopass") body += `<button data-act="pw" class="card-btn" style="background:${a};color:#fff">Copy password</button>`;
+    if (d.showQr) body += `<div class="mx-auto flex w-fit flex-col items-center gap-2 rounded-2xl bg-white p-4 shadow-sm"><div class="qr"></div><p class="text-xs text-slate-500">Scan to join</p></div>`;
+  }
+  return `<div class="mx-auto min-h-full w-full max-w-md" style="background:#f7f8f5">
+    <div class="h-40 w-full bg-cover bg-center" style="background-color:${a};${safeUrl(d.bannerUrl) ? `background-image:url('${esc(safeUrl(d.bannerUrl)).replace(/'/g,"%27")}')` : ""}"></div>
+    <div class="-mt-14 px-5 pb-10 text-center">
+      ${safeUrl(d.photoUrl) ? `<img src="${esc(safeUrl(d.photoUrl))}" alt="" class="mx-auto h-28 w-28 rounded-full border-4 border-white object-cover shadow">` : `<div class="mx-auto h-28 w-28 rounded-full border-4 border-white shadow" style="background:${a}"></div>`}
+      ${safeUrl(d.logoUrl) ? `<img src="${esc(safeUrl(d.logoUrl))}" alt="" class="mx-auto mt-3 h-10 object-contain">` : ""}
+      <h1 class="mt-3 text-2xl font-bold">${esc(d.name || "Your name")}</h1>
+      ${d.tagline ? `<p class="font-medium" style="color:${a}">${esc(d.tagline)}</p>` : ""}
+      ${d.bio ? `<p class="mx-auto mt-3 max-w-sm whitespace-pre-line text-sm leading-relaxed text-slate-600">${esc(d.bio)}</p>` : ""}
+      <div class="mt-6 space-y-3">${body}</div></div></div>`;
+}
+function wireCard(root, d) {
+  root.querySelectorAll("[data-act]").forEach(el => el.onclick = () => {
+    const act = el.dataset.act;
+    if (act === "vcard") downloadVcard(d);
+    if (act === "pw") copy(d.wifiPassword || "", "Password copied");
+    if (act === "embed") { const f = $("#menuFrame", root); f.classList.toggle("hidden"); if (f.src.endsWith("about:blank") || f.getAttribute("src") === "about:blank") f.src = f.dataset.src; }
+  });
+  const q = $(".qr", root);
+  if (q && window.QRCode && d.ssid) {
+    const t = d.wifiSecurity === "nopass" ? "nopass" : d.wifiSecurity || "WPA";
+    const e = s => String(s).replace(/([\\;,:"])/g, "\\$1");
+    new QRCode(q, { text: `WIFI:T:${t};S:${e(d.ssid)};P:${e(d.wifiPassword || "")};;`, width: 160, height: 160 });
+  }
+}
+function downloadVcard(d) {
+  const v = s => String(s || "").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
+  const lines = ["BEGIN:VCARD", "VERSION:3.0", `FN:${v(d.name)}`, `N:;${v(d.name)};;;`];
+  if (d.company) lines.push(`ORG:${v(d.company)}`);
+  if (d.tagline) lines.push(`TITLE:${v(d.tagline)}`);
+  if (d.phone) lines.push(`TEL;TYPE=CELL:${v(d.phone)}`);
+  if (d.email) lines.push(`EMAIL:${v(d.email)}`);
+  if (d.website) lines.push(`URL:${safeUrl(d.website)}`);
+  if (safeUrl(d.photoUrl)) lines.push(`PHOTO;VALUE=URI:${safeUrl(d.photoUrl)}`);
+  lines.push("END:VCARD");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/vcard" }));
+  a.download = (slugify(d.name) || "contact") + ".vcf";
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ---------- Public view ---------- */
+async function showPublic(slug) {
+  app.innerHTML = `<p class="p-10 text-center text-slate-500">Loading…</p>`;
+  try {
+    const snap = await getDoc(doc(db, "cards", slug));
+    if (!snap.exists() || snap.data().published !== true) throw 0;
+    const d = snap.data();
+    document.title = d.name || "Card";
+    app.innerHTML = renderCard(d);
+    wireCard(app, d);
+  } catch { app.innerHTML = `<div class="p-10 text-center"><h1 class="text-xl font-bold">Card not found</h1><p class="mt-2 text-slate-500">This link may be unpublished or mistyped.</p></div>`; }
+}
+
+/* ---------- Cloudinary upload ---------- */
+async function upload(file) {
+  const fd = new FormData();
+  fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET);
+  const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`, { method: "POST", body: fd });
+  const j = await r.json();
+  if (!r.ok || !j.secure_url) throw new Error(j.error?.message || "Upload failed");
+  return j.secure_url;
+}
+
+/* ---------- Admin ---------- */
+const COMMON = [["name","Display name","text"],["tagline","Tagline / job title","text"],["bio","Bio","area"],["photoUrl","Profile photo","img"],["bannerUrl","Banner","img"],["logoUrl","Logo","img"],["accent","Accent color","color"]];
+const MODES = {
+  portfolio: { label: "Business portfolio", f: [["company","Company","text"],["phone","Phone","text"],["email","Email","text"],["website","Website","text"],["links","Links (one per line: Label | URL)","area"],["socials","Social links (one per line: Instagram | URL)","area"]] },
+  restaurant: { label: "Restaurant menu", f: [["menuPdfUrl","Menu PDF","pdf"],["orderUrl","Ordering / WhatsApp link","text"],["hours","Opening hours","area"],["address","Address","text"],["mapsUrl","Google Maps link","text"],["phone","Phone","text"]] },
+  event: { label: "Event / wedding", f: [["eventTitle","Event title","text"],["eventDate","Date and time","datetime-local"],["venue","Venue","text"],["dressCode","Dress code","text"],["rsvpUrl","RSVP link","text"],["mapsUrl","Venue Google Maps link","text"]] },
+  wifi: { label: "Wi-Fi connect", f: [["ssid","Network name (SSID)","text"],["wifiPassword","Password","text"],["wifiSecurity","Security","select"],["showQr","Show QR code","check"]] }
+};
+const blank = () => ({ slug: "", mode: "portfolio", published: false, accent: "#0f766e", wifiSecurity: "WPA", showQr: true });
+let S = blank(), isNew = true, user = null;
+
+function showLogin(msg = "") {
+  app.innerHTML = `<div class="mx-auto mt-16 max-w-sm rounded-2xl bg-white p-6 shadow">
+    <h1 class="text-xl font-bold">Card Studio admin</h1>
+    <label class="lbl" for="em">Email</label><input id="em" type="email" class="inp" autocomplete="username">
+    <label class="lbl" for="pw">Password</label><input id="pw" type="password" class="inp" autocomplete="current-password">
+    <p id="err" class="mt-2 min-h-5 text-sm text-red-600">${esc(msg)}</p>
+    <button id="go" class="btn mt-2 w-full bg-teal-700 text-white">Sign in</button></div>`;
+  const go = async () => { try { await signInWithEmailAndPassword(auth, $("#em").value, $("#pw").value); } catch { $("#err").textContent = "Sign-in failed. Check your email and password."; } };
+  $("#go").onclick = go; $("#pw").onkeydown = e => e.key === "Enter" && go();
+}
+
+async function showList() {
+  app.innerHTML = `<div class="mx-auto max-w-3xl p-4">
+    <div class="flex items-center justify-between"><h1 class="text-xl font-bold">Your cards</h1>
+    <div class="flex gap-2"><button id="new" class="btn bg-teal-700 text-white">New card</button><button id="out" class="btn border border-slate-300 bg-white">Sign out</button></div></div>
+    <div id="list" class="mt-4 space-y-2"><p class="text-slate-500">Loading…</p></div></div>`;
+  $("#new").onclick = () => { S = blank(); isNew = true; showEditor(); };
+  $("#out").onclick = () => signOut(auth);
+  try {
+    const snap = await getDocs(collection(db, "cards"));
+    const rows = snap.docs.map(x => ({ id: x.id, ...x.data() }));
+    $("#list").innerHTML = rows.length ? rows.map(r => `<button data-id="${esc(r.id)}" class="flex w-full items-center justify-between rounded-xl bg-white p-4 text-left shadow-sm"><span><span class="font-semibold">${esc(r.name || r.id)}</span><span class="block text-xs text-slate-500">/${esc(r.id)} · ${esc(MODES[r.mode]?.label || "")}</span></span><span class="rounded-full px-2 py-1 text-xs ${r.published ? "bg-teal-100 text-teal-800" : "bg-slate-200 text-slate-600"}">${r.published ? "Published" : "Draft"}</span></button>`).join("") : `<p class="text-slate-500">No cards yet. Create your first one.</p>`;
+    $("#list").querySelectorAll("[data-id]").forEach(b => b.onclick = () => { S = { ...blank(), ...rows.find(r => r.id === b.dataset.id) }; isNew = false; showEditor(); });
+  } catch (e) { $("#list").innerHTML = `<p class="text-red-600">Could not load cards: ${esc(e.message)}</p>`; }
+}
+
+function fieldHtml([k, label, t]) {
+  const id = "f_" + k;
+  let ctl;
+  if (t === "area") ctl = `<textarea id="${id}" data-k="${k}" rows="4" class="inp"></textarea>`;
+  else if (t === "select") ctl = `<select id="${id}" data-k="${k}" class="inp"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">No password</option></select>`;
+  else if (t === "check") return `<label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" id="${id}" data-k="${k}"> ${label}</label>`;
+  else if (t === "img" || t === "pdf") ctl = `<div class="flex gap-2"><input id="${id}" data-k="${k}" class="inp" placeholder="https://…"><label class="btn cursor-pointer whitespace-nowrap border border-slate-300 bg-white text-center">Upload<input type="file" hidden data-up="${k}" accept="${t === "pdf" ? "application/pdf" : "image/*"}"></label></div>`;
+  else ctl = `<input id="${id}" data-k="${k}" type="${t}" class="inp">`;
+  return `<label class="lbl" for="${id}">${label}</label>${ctl}`;
+}
+
+function showEditor() {
+  app.innerHTML = `<div class="mx-auto grid max-w-6xl gap-6 p-4 lg:grid-cols-[1fr_390px]">
+    <div class="rounded-2xl bg-white p-5 shadow-sm">
+      <div class="mb-2 flex items-center justify-between"><button id="back" class="text-sm font-semibold text-teal-700">Back to cards</button><span id="status" class="text-sm text-slate-500"></span></div>
+      <label class="lbl" for="slug">Card URL slug</label><input id="slug" class="inp" placeholder="kwame-designs" ${isNew ? "" : "disabled"}>
+      <label class="lbl" for="mode">Card type</label>
+      <select id="mode" class="inp">${Object.entries(MODES).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join("")}</select>
+      <div id="fields"></div>
+      <label class="mt-4 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="pub"> Published (visible to anyone with the link)</label>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <button id="save" class="btn bg-teal-700 text-white">Save card</button>
+        <button id="copyurl" class="btn border border-slate-300 bg-white">Copy NFC URL</button>
+        ${isNew ? "" : `<button id="del" class="btn border border-red-300 bg-white text-red-700">Delete</button>`}
+      </div></div>
+    <div class="lg:sticky lg:top-4 lg:self-start"><div class="mx-auto w-[360px] max-w-full overflow-hidden rounded-[2rem] border-[10px] border-slate-900 bg-white shadow-lg"><div id="preview" class="h-[640px] overflow-y-auto"></div></div></div></div>`;
+  const draw = () => { const p = $("#preview"); p.innerHTML = renderCard(S); wireCard(p, S); };
+  const buildFields = () => {
+    $("#fields").innerHTML = [...COMMON, ...MODES[S.mode].f].map(fieldHtml).join("");
+    document.querySelectorAll("[data-k]").forEach(el => {
+      const k = el.dataset.k;
+      if (el.type === "checkbox") el.checked = !!S[k]; else el.value = S[k] ?? "";
+      el.oninput = () => { S[k] = el.type === "checkbox" ? el.checked : el.value; draw(); };
+    });
+    document.querySelectorAll("[data-up]").forEach(inp => inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return;
+      const k = inp.dataset.up; toast("Uploading…");
+      try { S[k] = await upload(f); $("#f_" + k).value = S[k]; draw(); toast("Uploaded. Remember to save."); }
+      catch (e) { toast("Upload failed: " + e.message); }
+    });
+  };
+  $("#slug").value = S.slug; $("#mode").value = S.mode; $("#pub").checked = !!S.published;
+  $("#slug").oninput = e => { S.slug = slugify(e.target.value); };
+  $("#mode").onchange = e => { S.mode = e.target.value; buildFields(); draw(); };
+  $("#pub").onchange = e => { S.published = e.target.checked; };
+  $("#back").onclick = showList;
+  $("#copyurl").onclick = () => S.slug ? (S.published ? copy(cardUrl(S.slug), "NFC URL copied") : toast("Publish and save the card first")) : toast("Add a slug first");
+  $("#save").onclick = async () => {
+    const slug = slugify(S.slug);
+    if (!slug) return toast("Add a URL slug");
+    try {
+      if (isNew && (await getDoc(doc(db, "cards", slug))).exists()) return toast("That slug is taken");
+      S.slug = slug;
+      await setDoc(doc(db, "cards", slug), { ...S, updatedAt: serverTimestamp() });
+      isNew = false; $("#slug").disabled = true; $("#status").textContent = "Saved"; toast("Saved");
+    } catch (e) { toast("Save failed: " + e.message); }
+  };
+  if ($("#del")) $("#del").onclick = async () => {
+    if (!confirm(`Delete "${S.slug}"? This can't be undone.`)) return;
+    try { await deleteDoc(doc(db, "cards", S.slug)); toast("Deleted"); showList(); } catch (e) { toast("Delete failed: " + e.message); }
+  };
+  buildFields(); draw();
+}
+
+/* ---------- Router ---------- */
+const params = new URLSearchParams(location.search);
+const slugFromUrl = params.get("card") || "";
+let lastMsg = "";
+if (params.get("admin") === "true") {
+  document.title = "Card Studio admin";
+  showLogin();
+  onAuthStateChanged(auth, u => {
+    if (!u) { const m = lastMsg; lastMsg = ""; return showLogin(m); }
+    if (u.uid !== ADMIN_UID) { lastMsg = `This account isn't authorized. Its UID is ${u.uid}. Paste it into ADMIN_UID if it's yours.`; return signOut(auth); }
+    user = u; showList();
+  });
+} else if (slugFromUrl) {
+  showPublic(slugFromUrl);
+} else {
+  app.innerHTML = `<p class="p-10 text-center text-slate-500">Open a card link to view it.</p>`;
+}
+</script>
+</body>
+</html>
