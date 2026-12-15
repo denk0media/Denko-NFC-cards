@@ -3,41 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Card Studio</title>
+<title>Denko Cards Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Caveat:wght@600;700&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;600;700&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Lora:wght@500;700&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;700&family=Pacifico&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Poppins:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#eef0ec;color:#1b2430;margin:0}
-.inp{width:100%;border:1px solid #cfd5cc;border-radius:.6rem;padding:.5rem .65rem;background:#fff;font-size:.9rem;color:#1b2430}
+body{font-family:'Inter',system-ui,-apple-system,"Segoe UI",sans-serif;background:#eef0ec;color:#1b2430;margin:0}
+.inp{width:100%;border:1px solid #cfd5cc;border-radius:.6rem;padding:.55rem .65rem;background:#fff;font-size:16px;color:#1b2430}
 .lbl{display:block;font-size:.8rem;font-weight:600;margin:.7rem 0 .25rem;color:#3b4654}
-.btn{border-radius:.7rem;padding:.55rem 1rem;font-weight:600;font-size:.9rem}
-.ibtn{border:1px solid #cfd5cc;border-radius:.5rem;width:2rem;height:2rem;background:#fff;flex:none}
+.btn{border-radius:.7rem;padding:.55rem 1rem;font-weight:600;font-size:.9rem;cursor:pointer}
+.ibtn{border:1px solid #cfd5cc;border-radius:.5rem;width:2rem;height:2rem;background:#fff;flex:none;cursor:pointer}
 :focus-visible{outline:2px solid #0f766e;outline-offset:2px}
 .sec{background:#fff;border-radius:1rem;padding:1rem;margin-bottom:1rem;box-shadow:0 1px 2px #0001}
 .sec>summary{font-weight:700;cursor:pointer}
 [hidden]{display:none!important}
 /* ---- card ---- */
-.cs-root{position:relative;overflow:hidden}
-.cs-bg,.cs-bgimg{position:absolute;inset:0;background:var(--bg1)}
-.cs-bg.gradient{background:linear-gradient(160deg,var(--bg1),var(--bg2))}
-.cs-bg.grid{background-image:linear-gradient(var(--tx) 1px,transparent 1px),linear-gradient(90deg,var(--tx) 1px,transparent 1px);background-size:28px 28px}
-.cs-bg.dots{background-image:radial-gradient(var(--tx) 1.5px,transparent 1.5px);background-size:20px 20px}
-.cs-bg.glass{background:radial-gradient(circle at 12% 8%,var(--bg2),transparent 45%),radial-gradient(circle at 92% 78%,var(--bc),transparent 50%),var(--bg1)}
-.cs-bg.grain::after{content:"";position:absolute;inset:0;opacity:.4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.cs-root{position:relative;overflow:hidden;display:flex;flex-direction:column}
+.cs-bg,.cs-bgimg,.cs-tex{position:absolute;inset:0;pointer-events:none}
+.cs-bg{background:var(--bg1)}
 .cs-bgimg{inset:-24px;background-size:cover;background-position:center}
-.cs-in{position:relative;z-index:1;max-width:460px;margin:0 auto;padding-bottom:40px}
+/* Textures (overlayable on any background) */
+.cs-tex.grid{background-image:linear-gradient(var(--tx) 1px,transparent 1px),linear-gradient(90deg,var(--tx) 1px,transparent 1px);background-size:28px 28px}
+.cs-tex.dots{background-image:radial-gradient(var(--tx) 1.5px,transparent 1.5px);background-size:20px 20px}
+.cs-tex.stripes{background-image:repeating-linear-gradient(45deg,var(--tx) 0,var(--tx) 1px,transparent 0,transparent 14px)}
+.cs-tex.carbon{background-image:radial-gradient(var(--tx) 15%,transparent 16%),radial-gradient(var(--tx) 15%,transparent 16%);background-size:12px 12px;background-position:0 0,6px 6px}
+.cs-tex.mesh{background:radial-gradient(circle at 12% 8%,var(--bg2),transparent 48%),radial-gradient(circle at 90% 82%,var(--bc),transparent 52%)}
+.cs-tex.grain::after{content:"";position:absolute;inset:0;opacity:.38;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+.cs-in{position:relative;z-index:1;width:100%;max-width:460px;margin:0 auto;padding-bottom:32px;flex:1;display:flex;flex-direction:column}
 .cs-av{object-fit:cover;border:4px solid var(--bg1);box-shadow:0 4px 16px #0004;display:block}
-.cs-btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:54px;padding:.8rem 1rem;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;box-sizing:border-box;text-align:center}
+.cs-btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:54px;padding:.8rem 1rem;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;box-sizing:border-box;text-align:center;transition:transform .12s ease,opacity .15s ease}
+.cs-btn:active{transform:scale(.98)}
 .cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .cs-grid .cs-btn{flex-direction:column;min-height:88px;gap:.35rem;font-size:.9rem}
 .cs-grid .cs-btn.full{grid-column:1/-1;flex-direction:row;min-height:54px;font-size:1rem}
 .cs-stack{display:flex;flex-direction:column;gap:12px}
-.cs-panel{border-radius:16px;padding:16px;text-align:left;background:var(--tx2);border:1px solid var(--tx);margin:0 20px 16px}
+.cs-panel{border-radius:16px;padding:16px;text-align:left;background:var(--tx2);border:1px solid var(--tx);margin:0 20px 16px;backdrop-filter:blur(6px)}
 .cs-gal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .cs-gal button{padding:0;border:0;background:none;border-radius:12px;overflow:hidden;aspect-ratio:1;cursor:zoom-in}
 .cs-gal img{width:100%;height:100%;object-fit:cover;display:block}
 .cs-hero{position:relative;height:280px;background-size:cover;background-position:center}
-.cs-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7),transparent 65%)}
+.cs-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78),transparent 65%)}
+/* Reactions & Denko Branding */
+.cs-react{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:20px 20px 0}
+.cs-rbtn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:999px;border:1px solid var(--tx);background:var(--tx2);color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);transition:transform .12s ease}
+.cs-rbtn:active{transform:scale(.92)}
+.cs-rbtn.voted{border-color:var(--bc);box-shadow:0 0 0 1px var(--bc)}
+.cs-brand{margin:28px 20px 0;padding:16px;border-radius:18px;background:var(--tx2);border:1px solid var(--tx);text-align:center;backdrop-filter:blur(10px)}
+.cs-brand-title{font-family:'Syne','Montserrat',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;margin:0}
+.cs-brand-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;padding:9px 16px;border-radius:999px;background:#25D366;color:#052e16;font-family:'Inter',sans-serif;font-size:.82rem;font-weight:800;text-decoration:none;box-shadow:0 4px 14px rgba(37,211,102,.35)}
+/* Lightbox & Modal */
 .lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.94);color:#fff;display:flex;flex-direction:column}
 .lb button{font:inherit;cursor:pointer}
 .lb-x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:1.2rem}
@@ -71,11 +87,12 @@ const firebaseConfig = {
 const ADMIN_UID = "oVdiZmD7puS6evqxp0UOeBLQP0w2";
 const CLOUD_NAME = "wg7xzjtk";
 const UPLOAD_PRESET = "nfc_cards";
+const DENKO_WA = "https://wa.me/233597001966?text=" + encodeURIComponent("Hello Denko Cards! I saw a smart NFC card and I want to order mine.");
 /* ============================================================ */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const fb = initializeApp(firebaseConfig);
 const auth = getAuth(fb), db = getFirestore(fb);
@@ -109,27 +126,32 @@ const IC = {
   x: "M4 4l16 16M20 4L4 20",
   linkedin: "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
   youtube: "M2.5 17a24 24 0 0 1 0-10 2.8 2.8 0 0 1 2-2C6.2 4.6 12 4.6 12 4.6s5.8 0 7.5.4a2.8 2.8 0 0 1 2 2 24 24 0 0 1 0 10 2.8 2.8 0 0 1-2 2c-1.7.4-7.5.4-7.5.4s-5.8 0-7.5-.4a2.8 2.8 0 0 1-2-2zM10 15l5-3-5-3z",
+  snapchat: "M12 3c-2.8 0-4.8 2-4.8 4.8 0 .8.2 1.6.2 2-.4.2-1 .1-1.3.4-.4.4-.1 1 .5 1.3.5.3.7.7.4 1.3-.6 1.2-1.9 2.3-3.5 2.7-.4.1-.5.6-.1.8 1.2.5 2.4.7 3 .9.3.1.4.6.6 1 .2.5.7.5 1.3.4.9-.2 2-.2 3.7-.2s2.8 0 3.7.2c.6.1 1.1.1 1.3-.4.2-.4.3-.9.6-1 .6-.2 1.8-.4 3-.9.4-.2.3-.7-.1-.8-1.6-.4-2.9-1.5-3.5-2.7-.3-.6-.1-1 .4-1.3.6-.3.9-.9.5-1.3-.3-.3-.9-.2-1.3-.4 0-.4.2-1.2.2-2C16.8 5 14.8 3 12 3z",
   pin: "M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
   wifi: "M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M2 9a15 15 0 0 1 20 0",
+  wallet: "M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h4v-4h-4z",
   link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
   menu: "M4 3h12a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2zM8 7h6M8 11h6",
   check: "M20 6L9 17l-5-5"
 };
-const icon = n => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n] || IC.link}"/></svg>`;
+const icon = (n, sz = 22) => `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n] || IC.link}"/></svg>`;
 const LT = {
-  phone: { label: "Call", icon: "phone", ph: "Phone number, e.g. +233501234567" },
+  phone: { label: "Call", icon: "phone", ph: "Phone number, e.g. +233597001966" },
   whatsapp: { label: "WhatsApp", icon: "whatsapp", ph: "WhatsApp number with country code" },
-  vcard: { label: "Save contact", icon: "contact", ph: "Phone number for the contact" },
+  vcard: { label: "Save Contact", icon: "contact", ph: "Phone number for the contact" },
   email: { label: "Email", icon: "mail", ph: "name@example.com" },
-  website: { label: "Website", icon: "globe", ph: "https://yoursite.com" },
+  website: { label: "Website / Portfolio", icon: "globe", ph: "https://yoursite.com" },
   instagram: { label: "Instagram", icon: "instagram", ph: "@handle or profile URL" },
   tiktok: { label: "TikTok", icon: "tiktok", ph: "@handle or profile URL" },
   x: { label: "X / Twitter", icon: "x", ph: "@handle or profile URL" },
   linkedin: { label: "LinkedIn", icon: "linkedin", ph: "Profile URL or username" },
   youtube: { label: "YouTube", icon: "youtube", ph: "Channel URL or @handle" },
-  maps: { label: "Location", icon: "pin", ph: "Google Maps link or address" },
-  wifi: { label: "Wi-Fi", icon: "wifi", ph: "" },
-  custom: { label: "Link", icon: "link", ph: "https://…" }
+  snapchat: { label: "Snapchat", icon: "snapchat", ph: "@username or add link" },
+  maps: { label: "Location / Maps", icon: "pin", ph: "Google Maps link or address" },
+  payment: { label: "Payment / MoMo Link", icon: "wallet", ph: "Paystack, Hubtel, or payment URL" },
+  menu_pdf: { label: "Menu / Brochure PDF", icon: "menu", ph: "Link to menu or brochure" },
+  wifi: { label: "Wi-Fi Connect", icon: "wifi", ph: "" },
+  custom: { label: "Custom Link", icon: "link", ph: "https://…" }
 };
 const handle = (v, base) => { v = String(v || "").trim(); if (!v) return ""; return /^https?:|^[\w-]+(\.[\w-]+)+\//i.test(v) ? safeUrl(v) : base + v.replace(/^@/, ""); };
 const waHref = (num, msg) => { num = String(num || "").trim(); if (!num) return ""; const base = /^https?:/i.test(num) ? num : "https://wa.me/" + digits(num); return msg ? base + (base.includes("?") ? "&" : "?") + "text=" + encodeURIComponent(msg) : base; };
@@ -145,14 +167,54 @@ function linkHref(l) {
     case "x": return handle(v, "https://x.com/");
     case "linkedin": return handle(v, "https://linkedin.com/in/");
     case "youtube": return handle(v, "https://youtube.com/@");
+    case "snapchat": return handle(v, "https://snapchat.com/add/");
     case "maps": return mapHref(v);
     default: return safeUrl(v);
   }
 }
 
-/* ---------- theme defaults ---------- */
-const DT = { align: "center", avatarShape: "circle", avatarSize: "md", bgType: "gradient", bg1: "#0f172a", bg2: "#134e4a", texture: "grain", bgImage: "", dim: 35, blur: 0, btnShape: "pill", btnFill: "solid", btnLayout: "stack", btnColor: "#2dd4bf", btnText: "#06322e", textColor: "#f8fafc", font: "sans" };
-const FONTS = { sans: 'system-ui,-apple-system,"Segoe UI",sans-serif', serif: '"Iowan Old Style",Georgia,"Times New Roman",serif', mono: 'ui-monospace,SFMono-Regular,Menlo,monospace' };
+/* ---------- fonts, gradients & templates ---------- */
+const FONTS = {
+  inter: { label: "Inter (Clean Sans)", css: "'Inter',system-ui,sans-serif" },
+  poppins: { label: "Poppins (Modern Geometric)", css: "'Poppins',sans-serif" },
+  jakarta: { label: "Plus Jakarta Sans (Tech)", css: "'Plus Jakarta Sans',sans-serif" },
+  montserrat: { label: "Montserrat (Bold Corporate)", css: "'Montserrat',sans-serif" },
+  dmsans: { label: "DM Sans (Friendly)", css: "'DM Sans',sans-serif" },
+  syne: { label: "Syne (Artistic Display)", css: "'Syne',sans-serif" },
+  bebas: { label: "Bebas Neue (Tall Impact)", css: "'Bebas Neue',sans-serif" },
+  oswald: { label: "Oswald (Condensed Bold)", css: "'Oswald',sans-serif" },
+  space: { label: "Space Grotesk (Futuristic)", css: "'Space Grotesk',sans-serif" },
+  anton: { label: "Anton (Heavy Streetwear)", css: "'Anton',sans-serif" },
+  playfair: { label: "Playfair Display (Luxury Serif)", css: "'Playfair Display',serif" },
+  cormorant: { label: "Cormorant Garamond (Editorial)", css: "'Cormorant Garamond',serif" },
+  lora: { label: "Lora (Classic Serif)", css: "'Lora',serif" },
+  cinzel: { label: "Cinzel (Royal Engraved)", css: "'Cinzel',serif" },
+  jetbrains: { label: "JetBrains Mono (Developer)", css: "'JetBrains Mono',monospace" },
+  spacemono: { label: "Space Mono (Retro Code)", css: "'Space Mono',monospace" },
+  caveat: { label: "Caveat (Handwritten)", css: "'Caveat',cursive" },
+  pacifico: { label: "Pacifico (Brush Script)", css: "'Pacifico',cursive" }
+};
+
+const GRADIENTS = {
+  custom: { label: "Custom 2-Color Blend", css: (c1, c2) => `linear-gradient(155deg, ${c1} 0%, ${c2} 100%)` },
+  obsidian: { label: "Obsidian & Deep Teal", css: () => "linear-gradient(155deg, #090d16 0%, #0f292e 52%, #134e4a 100%)" },
+  sunset: { label: "Sunset Blaze", css: () => "linear-gradient(145deg, #4c0519 0%, #be123c 48%, #f59e0b 100%)" },
+  midnight: { label: "Midnight Indigo", css: () => "linear-gradient(160deg, #020617 0%, #1e1b4b 55%, #312e81 100%)" },
+  emerald: { label: "Emerald Forest", css: () => "linear-gradient(155deg, #022c22 0%, #065f46 55%, #10b981 100%)" },
+  rosegold: { label: "Rose Gold Silk", css: () => "linear-gradient(145deg, #2a1215 0%, #7f1d1d 45%, #d97706 100%)" },
+  ocean: { label: "Ocean Abyss", css: () => "linear-gradient(160deg, #082f49 0%, #0369a1 55%, #06b6d4 100%)" },
+  velvet: { label: "Royal Velvet", css: () => "linear-gradient(150deg, #180828 0%, #4c1d95 52%, #9333ea 100%)" }
+};
+
+const DT = { align: "center", avatarShape: "circle", avatarSize: "md", bgType: "gradient", gradientPreset: "obsidian", bg1: "#0f172a", bg2: "#134e4a", texture: "grain", bgImage: "", dim: 35, blur: 0, btnShape: "pill", btnFill: "solid", btnLayout: "stack", btnColor: "#2dd4bf", btnText: "#06322e", textColor: "#f8fafc", font: "jakarta" };
+
+const TEMPLATES = {
+  executive: { label: "Executive Dark", mode: "profile", profileType: "business", theme: { ...DT, align: "center", avatarShape: "circle", bgType: "solid", bg1: "#0b0f17", bg2: "#1e293b", texture: "grain", btnShape: "sharp", btnFill: "outline", btnColor: "#eab308", btnText: "#0b0f17", textColor: "#f8fafc", font: "playfair" } },
+  minimal: { label: "Minimal Clean", mode: "profile", profileType: "personal", theme: { ...DT, align: "center", avatarShape: "circle", bgType: "solid", bg1: "#f8fafc", bg2: "#e2e8f0", texture: "none", btnShape: "pill", btnFill: "solid", btnColor: "#0f172a", btnText: "#ffffff", textColor: "#0f172a", font: "inter" } },
+  creator: { label: "Vibrant Creator", mode: "profile", profileType: "personal", theme: { ...DT, align: "center", avatarShape: "rounded", bgType: "gradient", gradientPreset: "sunset", bg1: "#4c0519", bg2: "#f59e0b", texture: "mesh", btnShape: "pill", btnFill: "glass", btnColor: "#ffffff", btnText: "#ffffff", textColor: "#ffffff", font: "poppins" } },
+  restaurant: { label: "Restaurant & Lounge", mode: "restaurant", profileType: "business", theme: { ...DT, align: "hero", avatarShape: "rounded", bgType: "gradient", gradientPreset: "rosegold", bg1: "#1c0d0e", bg2: "#7f1d1d", texture: "grain", btnShape: "rounded", btnFill: "solid", btnColor: "#f59e0b", btnText: "#1c0d0e", textColor: "#fef3c7", font: "cormorant" } },
+  streetwear: { label: "Streetwear Bold", mode: "profile", profileType: "personal", theme: { ...DT, align: "left", avatarShape: "rounded", bgType: "solid", bg1: "#111111", bg2: "#222222", texture: "grid", btnShape: "sharp", btnFill: "shadow", btnColor: "#a3e635", btnText: "#111111", textColor: "#ffffff", font: "space" } }
+};
 
 /* ---------- overlays (lightbox + modal) ---------- */
 function overlay(inner, opener, cls = "") {
@@ -193,9 +255,11 @@ function wifiModal(l, opener) {
 }
 function vcard(d, l) {
   const v = s => String(s || "").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
+  const org = d.company || l.org || "";
+  const title = d.profileType === "business" ? (d.jobTitle || d.tagline || "") : (d.tagline || "");
   const L = ["BEGIN:VCARD", "VERSION:3.0", `FN:${v(d.name)}`, `N:;${v(d.name)};;;`];
-  if (l.org) L.push(`ORG:${v(l.org)}`);
-  if (d.tagline) L.push(`TITLE:${v(d.tagline)}`);
+  if (org) L.push(`ORG:${v(org)}`);
+  if (title) L.push(`TITLE:${v(title)}`);
   if (l.value) L.push(`TEL;TYPE=CELL:${v(l.value)}`);
   if (l.email) L.push(`EMAIL:${v(l.email)}`);
   if (safeUrl(l.url)) L.push(`URL:${safeUrl(l.url)}`);
@@ -207,43 +271,74 @@ function vcard(d, l) {
 }
 
 /* ---------- card renderer (public page + live preview) ---------- */
+const REACTS = [["fire", "🔥"], ["love", "❤️"], ["clap", "👏"], ["handshake", "🤝"]];
+
 function renderCard(d, o = {}) {
   const t = { ...DT, ...(d.theme || {}) };
   const bg1 = col(t.bg1, DT.bg1), bg2 = col(t.bg2, DT.bg2), bc = col(t.btnColor, DT.btnColor), bt = col(t.btnText, DT.btnText), tc = col(t.textColor, DT.textColor);
-  const R = { pill: "999px", rounded: "14px", sharp: "0" }[t.btnShape] ?? "999px";
+  const R = { pill: "999px", rounded: "14px", sharp: "2px" }[t.btnShape] ?? "999px";
   const fill = {
     outline: `border:2px solid ${bc};color:${tc};background:transparent`,
-    glass: `background:${bc}33;border:1px solid ${bc}66;color:${tc};backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)`,
-    shadow: `background:${bc};color:${bt};border:2px solid ${tc};box-shadow:4px 4px 0 ${tc}`
+    glass: `background:${bc}26;border:1px solid ${bc}66;color:${tc};backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)`,
+    shadow: `background:${bc};color:${bt};border:2px solid ${tc};box-shadow:4px 4px 0 ${tc}`,
+    glow: `background:${bc};color:${bt};border:0;box-shadow:0 8px 24px -4px ${bc}99`,
+    gradbtn: `background:linear-gradient(135deg,${bc},${bg2});color:${bt};border:1px solid ${tc}33`
   }[t.btnFill] || `background:${bc};color:${bt};border:2px solid ${bc}`;
-  const B = (ic, label, attrs, full) => { const tag = attrs.startsWith("href") ? "a" : "button"; return `<${tag} ${attrs}${tag === "a" ? ' target="_blank" rel="noopener"' : ' type="button"'} class="cs-btn${full ? " full" : ""}" style="${fill};border-radius:${R}">${icon(ic)}<span>${esc(label)}</span></${tag}>`; };
+
+  const B = (ic, label, attrs, full) => {
+    const tag = attrs.startsWith("href") ? "a" : "button";
+    return `<${tag} ${attrs}${tag === "a" ? ' target="_blank" rel="noopener"' : ' type="button"'} class="cs-btn${full ? " full" : ""}" style="${fill};border-radius:${R}">${icon(ic)}<span>${esc(label)}</span></${tag}>`;
+  };
   const panel = (h, txt) => `<div class="cs-panel"><p style="margin:0 0 4px;font-weight:700">${h}</p><p style="margin:0;white-space:pre-line;font-size:.9rem;opacity:.9">${esc(txt)}</p></div>`;
 
-  /* background */
-  let bgL;
+  /* background + overlay texture */
+  let bgL = "";
   const bgi = safeUrl(t.bgImage);
-  if (t.bgType === "image" && bgi) bgL = `<div class="cs-bg"></div><div class="cs-bgimg" style="background-image:url('${cssUrl(thumb(bgi, 1400))}');filter:blur(${+t.blur || 0}px)"></div><div style="position:absolute;inset:0;background:rgba(0,0,0,${(+t.dim || 0) / 100})"></div>`;
-  else bgL = `<div class="cs-bg ${t.bgType === "gradient" ? "gradient" : t.bgType === "texture" ? esc(t.texture) : ""}"></div>`;
+  if (t.bgType === "image" && bgi) {
+    bgL = `<div class="cs-bg"></div><div class="cs-bgimg" style="background-image:url('${cssUrl(thumb(bgi, 1400))}');filter:blur(${+t.blur || 0}px)"></div><div style="position:absolute;inset:0;background:rgba(0,0,0,${(+t.dim || 0) / 100})"></div>`;
+  } else if (t.bgType === "gradient") {
+    const gFn = (GRADIENTS[t.gradientPreset] || GRADIENTS.custom).css;
+    bgL = `<div class="cs-bg" style="background:${gFn(bg1, bg2)}"></div>`;
+  } else {
+    bgL = `<div class="cs-bg" style="background:${bg1}"></div>`;
+  }
+  if (t.texture && t.texture !== "none") bgL += `<div class="cs-tex ${esc(t.texture)}"></div>`;
 
-  /* header */
+  /* header & Smart Personal vs Business info */
   const sz = { sm: 72, md: 96, lg: 128 }[t.avatarSize] || 96, sh = { circle: "50%", rounded: "24%" }[t.avatarShape];
   const showAv = t.avatarShape !== "hidden", ph = safeUrl(d.photoUrl), bn = safeUrl(d.bannerUrl);
-  const av = !showAv ? "" : ph ? `<img class="cs-av" src="${esc(thumb(ph, 400))}" alt="" style="width:${sz}px;height:${sz}px;border-radius:${sh}">` : `<div class="cs-av" style="width:${sz}px;height:${sz}px;border-radius:${sh};background:${bc};color:${bt};display:flex;align-items:center;justify-content:center;font-size:${sz * .4}px;font-weight:700">${esc((d.name || "?")[0].toUpperCase())}</div>`;
-  const nb = `<h1 style="margin:12px 0 0;font-size:1.6rem;line-height:1.2">${esc(d.name || "Your name")}</h1>${d.tagline ? `<p style="margin:2px 0 0;font-weight:600;opacity:.85">${esc(d.tagline)}</p>` : ""}`;
-  const bio = d.bio ? `<p style="margin:12px 0 0;white-space:pre-line;line-height:1.55;opacity:.9;font-size:.92rem">${esc(d.bio)}</p>` : "";
+  const av = !showAv ? "" : ph ? `<img class="cs-av" src="${esc(thumb(ph, 400))}" alt="" style="width:${sz}px;height:${sz}px;border-radius:${sh}">` : `<div class="cs-av" style="width:${sz}px;height:${sz}px;border-radius:${sh};background:${bc};color:${bt};display:flex;align-items:center;justify-content:center;font-size:${sz * .4}px;font-weight:800">${esc((d.name || "?")[0].toUpperCase())}</div>`;
+
+  const isBiz = d.profileType === "business";
+  let subline = "";
+  if (isBiz) {
+    const roleParts = [d.jobTitle, d.company].filter(Boolean).map(esc).join(" · ");
+    if (roleParts) subline += `<p style="margin:6px 0 0;font-weight:700;font-size:.98rem;color:${bc}">${roleParts}</p>`;
+    if (d.branch) subline += `<p style="margin:3px 0 0;font-size:.82rem;font-weight:600;opacity:.8;letter-spacing:.03em">📍 ${esc(d.branch)}</p>`;
+  } else if (d.tagline) {
+    subline += `<p style="margin:4px 0 0;font-weight:600;opacity:.88">${esc(d.tagline)}</p>`;
+  }
+
+  const nb = `<h1 style="margin:12px 0 0;font-size:1.72rem;font-weight:800;line-height:1.18;letter-spacing:-0.01em">${esc(d.name || "Your Name")}</h1>${subline}`;
+  const bio = d.bio ? `<p style="margin:12px 0 0;white-space:pre-line;line-height:1.55;opacity:.92;font-size:.92rem">${esc(d.bio)}</p>` : "";
+
   let head;
-  if (t.align === "hero") head = `<header><div class="cs-hero" style="background-color:${bc};${bn ? `background-image:url('${cssUrl(thumb(bn, 1000))}')` : ""}"><div style="position:absolute;left:20px;right:20px;bottom:18px;color:#fff;text-shadow:0 1px 8px #0008">${av ? `<div>${av}</div>` : ""}${nb}</div></div><div style="padding:0 20px 20px">${bio}</div></header>`;
-  else { const c = t.align !== "left"; head = `<header style="text-align:${c ? "center" : "left"}">${bn ? `<div style="height:150px;background:url('${cssUrl(thumb(bn, 1000))}') center/cover;border-radius:0 0 28px 28px"></div>` : ""}<div style="padding:0 20px 20px;margin-top:${bn && showAv ? -sz / 2 : 24}px">${av ? `<div style="${c ? "margin:0 auto;" : ""}width:${sz}px">${av}</div>` : ""}${nb}${bio}</div></header>`; }
+  if (t.align === "hero") {
+    head = `<header><div class="cs-hero" style="background-color:${bc};${bn ? `background-image:url('${cssUrl(thumb(bn, 1000))}')` : ""}"><div style="position:absolute;left:20px;right:20px;bottom:18px;color:#fff;text-shadow:0 1px 8px #0009">${av ? `<div>${av}</div>` : ""}${nb}</div></div><div style="padding:0 20px 20px">${bio}</div></header>`;
+  } else {
+    const c = t.align !== "left";
+    head = `<header style="text-align:${c ? "center" : "left"}">${bn ? `<div style="height:150px;background:url('${cssUrl(thumb(bn, 1000))}') center/cover;border-radius:0 0 28px 28px"></div>` : ""}<div style="padding:0 20px 20px;margin-top:${bn && showAv ? -sz / 2 : 24}px">${av ? `<div style="${c ? "margin:0 auto;" : ""}width:${sz}px">${av}</div>` : ""}${nb}${bio}</div></header>`;
+  }
 
   /* mode blocks */
   let top = "", main = "";
   const mp = mapHref(d.mapsUrl);
   if (d.mode === "restaurant") {
     const dish = safeUrl(d.dishUrl), m = safeUrl(d.menuUrl), wa = waHref(d.orderPhone, d.orderMsg);
-    if (dish) top += `<figure style="margin:0 20px 16px"><img src="${esc(thumb(dish, 900))}" alt="${esc(d.dishCaption || "Featured dish")}" style="width:100%;border-radius:18px;display:block">${d.dishCaption ? `<figcaption style="margin-top:6px;font-size:.85rem;opacity:.8">${esc(d.dishCaption)}</figcaption>` : ""}</figure>`;
-    if (m) main += B("menu", "View menu", `href="${esc(m)}"`, 1);
+    if (dish) top += `<figure style="margin:0 20px 16px"><img src="${esc(thumb(dish, 900))}" alt="${esc(d.dishCaption || "Featured dish")}" style="width:100%;border-radius:18px;display:block;box-shadow:0 8px 24px #0004">${d.dishCaption ? `<figcaption style="margin-top:6px;font-size:.85rem;opacity:.85">${esc(d.dishCaption)}</figcaption>` : ""}</figure>`;
+    if (m) main += B("menu", "View Menu", `href="${esc(m)}"`, 1);
     if (wa) main += B("whatsapp", "Order on WhatsApp", `href="${esc(wa)}"`, 1);
-    if (d.hours) top += panel("Opening hours", d.hours);
+    if (d.hours) top += panel("Opening Hours", d.hours);
     if (d.address) top += panel("Address", d.address);
     if (mp) main += B("pin", "Open in Google Maps", `href="${esc(mp)}"`, 1);
   }
@@ -264,17 +359,49 @@ function renderCard(d, o = {}) {
 
   /* gallery */
   const g = (d.gallery || []).filter(x => safeUrl(x.url));
-  const gal = g.length ? `<section aria-label="Photo gallery" style="padding:0 20px;margin-top:24px"><h2 style="font-size:1rem;margin:0 0 10px">${esc(d.galleryTitle || "Gallery")}</h2><div class="cs-gal">${g.map((x, i) => `<button type="button" data-act="gal" data-i="${i}" aria-label="${esc("Open photo: " + (x.alt || "Photo " + (i + 1)))}"><img src="${esc(thumb(safeUrl(x.url), 500))}" alt="${esc(x.alt || "")}" loading="lazy"></button>`).join("")}</div></section>` : "";
+  const gal = g.length ? `<section aria-label="Photo gallery" style="padding:0 20px;margin-top:24px"><h2 style="font-size:1rem;font-weight:700;margin:0 0 10px">${esc(d.galleryTitle || "Gallery")}</h2><div class="cs-gal">${g.map((x, i) => `<button type="button" data-act="gal" data-i="${i}" aria-label="${esc("Open photo: " + (x.alt || "Photo " + (i + 1)))}"><img src="${esc(thumb(safeUrl(x.url), 500))}" alt="${esc(x.alt || "")}" loading="lazy"></button>`).join("")}</div></section>` : "";
 
-  return `<div class="cs-root" style="min-height:${o.h || "100vh"};font-family:${FONTS[t.font] || FONTS.sans};color:${tc};--bg1:${bg1};--bg2:${bg2};--bc:${bc};--tx:${tc}26;--tx2:${tc}12">${bgL}<div class="cs-in">${head}${top}<div class="${t.btnLayout === "grid" ? "cs-grid" : "cs-stack"}" style="padding:0 20px">${main}${lk}</div>${gal}</div></div>`;
+  /* visitor reactions */
+  const rxCounts = o.reactions || {};
+  const voted = o.voted || {};
+  const rxBar = d.showReactions === false ? "" : `<div class="cs-react" aria-label="Visitor reactions">${REACTS.map(([k, em]) => `<button type="button" data-react="${k}" class="cs-rbtn${voted[k] ? " voted" : ""}"><span>${em}</span><span data-rc="${k}">${rxCounts[k] || 0}</span></button>`).join("")}</div>`;
+
+  /* bold Denko Cards footer + WhatsApp Order link */
+  const footer = `<footer class="cs-brand">
+    <p class="cs-brand-title">DENKO CARDS</p>
+    <p style="margin:4px 0 0;font-size:.78rem;opacity:.82">Smart NFC Business &amp; Menu Profiles</p>
+    <a href="${DENKO_WA}" target="_blank" rel="noopener" class="cs-brand-cta">${icon("whatsapp", 16)}<span>Order Your NFC Card (0597001966)</span></a>
+  </footer>`;
+
+  const fontCss = (FONTS[t.font] || FONTS.jakarta).css;
+  return `<div class="cs-root" style="min-height:${o.h || "100vh"};font-family:${fontCss};color:${tc};--bg1:${bg1};--bg2:${bg2};--bc:${bc};--tx:${tc}26;--tx2:${tc}12">${bgL}<div class="cs-in">${head}${top}<div class="${t.btnLayout === "grid" ? "cs-grid" : "cs-stack"}" style="padding:0 20px">${main}${lk}</div>${gal}${rxBar}<div style="margin-top:auto">${footer}</div></div></div>`;
 }
-function wireCard(root, d) {
-  root.onclick = e => {
-    const el = e.target.closest("[data-act]"); if (!el) return;
-    const a = el.dataset.act, i = +el.dataset.i;
-    if (a === "vcard") vcard(d, d.links[i]);
-    if (a === "wifi") wifiModal(d.links[i], el);
-    if (a === "gal") lightbox((d.gallery || []).filter(x => safeUrl(x.url)), i, el);
+
+function wireCard(root, d, slug = "") {
+  root.onclick = async e => {
+    const el = e.target.closest("[data-act]");
+    if (el) {
+      const a = el.dataset.act, i = +el.dataset.i;
+      if (a === "vcard") vcard(d, d.links[i]);
+      if (a === "wifi") wifiModal(d.links[i], el);
+      if (a === "gal") lightbox((d.gallery || []).filter(x => safeUrl(x.url)), i, el);
+      return;
+    }
+    const rb = e.target.closest("[data-react]");
+    if (rb && slug) {
+      const k = rb.dataset.react;
+      const storeKey = `denko_rx_${slug}`;
+      const voted = JSON.parse(localStorage.getItem(storeKey) || "{}");
+      if (voted[k]) return toast("Already reacted!");
+      voted[k] = true;
+      localStorage.setItem(storeKey, JSON.stringify(voted));
+      rb.classList.add("voted");
+      const cntEl = rb.querySelector(`[data-rc="${k}"]`);
+      if (cntEl) cntEl.textContent = (+cntEl.textContent || 0) + 1;
+      try {
+        await setDoc(doc(db, "reactions", slug), { [k]: increment(1) }, { merge: true });
+      } catch { /* silent fallback if rule not yet published */ }
+    }
   };
 }
 
@@ -285,10 +412,16 @@ async function showPublic(slug) {
     const snap = await getDoc(doc(db, "cards", slug));
     if (!snap.exists() || snap.data().published !== true) throw 0;
     const d = snap.data();
-    document.title = d.name || "Card";
+    let rx = {};
+    try { const rSnap = await getDoc(doc(db, "reactions", slug)); if (rSnap.exists()) rx = rSnap.data(); } catch {}
+    const voted = JSON.parse(localStorage.getItem(`denko_rx_${slug}`) || "{}");
+    document.title = `${d.name || "Card"} — Denko Cards`;
     document.body.style.background = col(d.theme?.bg1, DT.bg1);
-    app.innerHTML = renderCard(d); wireCard(app, d);
-  } catch { app.innerHTML = `<div class="p-10 text-center"><h1 class="text-xl font-bold">Card not found</h1><p class="mt-2 text-slate-500">This link may be unpublished or mistyped.</p></div>`; }
+    app.innerHTML = renderCard(d, { reactions: rx, voted });
+    wireCard(app, d, slug);
+  } catch {
+    app.innerHTML = `<div class="p-10 text-center"><h1 class="text-xl font-bold">Card not found</h1><p class="mt-2 text-slate-500">This link may be unpublished or mistyped.</p><div class="mt-6"><a href="${DENKO_WA}" target="_blank" rel="noopener" class="cs-brand-cta">Get Your Denko NFC Card</a></div></div>`;
+  }
 }
 
 /* ---------- Cloudinary ---------- */
@@ -302,35 +435,46 @@ async function upload(file) {
 
 /* ---------- admin ---------- */
 const MODES = { profile: "Links profile", restaurant: "Restaurant menu", event: "Event / wedding" };
-const BASIC = [["name", "Display name", "text"], ["tagline", "Tagline / job title", "text"], ["bio", "Bio", "area"], ["photoUrl", "Profile photo / logo", "img"], ["bannerUrl", "Banner / hero photo", "img"]];
+const BASIC = [
+  ["name", "Display Name (Bold Heading)", "text"],
+  ["profileType", "Profile Category", "select", [["personal", "Personal / Creator"], ["business", "Business / Corporate"]]],
+  ["tagline", "Tagline / Headline", "text", null, "personal"],
+  ["jobTitle", "Job Position / Title (e.g. Managing Director)", "text", null, "business"],
+  ["company", "Company / Organization Name", "text", null, "business"],
+  ["branch", "Branch / Location (Optional)", "text", null, "business"],
+  ["bio", "Bio / About", "area"],
+  ["photoUrl", "Profile Photo / Logo", "img"],
+  ["bannerUrl", "Banner / Hero Photo", "img"]
+];
 const MF = {
   profile: [],
   restaurant: [["menuUrl", "Menu URL (or upload a PDF)", "pdf"], ["orderPhone", "WhatsApp number (with country code) or wa.me link", "text"], ["orderMsg", "Pre-filled order message (optional)", "area"], ["dishUrl", "Featured dish / promo photo", "img"], ["dishCaption", "Dish caption (also used as alt text)", "text"], ["hours", "Opening hours", "area"], ["address", "Address", "text"], ["mapsUrl", "Google Maps link or address", "text"]],
   event: [["eventTitle", "Event title", "text"], ["eventDate", "Date and time", "datetime-local"], ["venue", "Venue", "text"], ["dressCode", "Dress code", "text"], ["rsvpUrl", "RSVP link", "text"], ["mapsUrl", "Venue Google Maps link or address", "text"]]
 };
 const THEME = [
+  ["theme.font", "Typography / Font", "select", Object.entries(FONTS).map(([k, v]) => [k, v.label])],
   ["theme.align", "Header layout", "select", [["center", "Centered"], ["left", "Left-aligned"], ["hero", "Banner hero"]]],
   ["theme.avatarShape", "Avatar shape", "select", [["circle", "Circle"], ["rounded", "Rounded square"], ["hidden", "Hidden"]]],
   ["theme.avatarSize", "Avatar size", "select", [["sm", "Small"], ["md", "Medium"], ["lg", "Large"]]],
-  ["theme.bgType", "Background", "select", [["solid", "Solid color"], ["gradient", "Gradient"], ["texture", "Built-in texture"], ["image", "Custom photo"]]],
-  ["theme.bg1", "Background color", "color"],
-  ["theme.bg2", "Second color (gradient, glass)", "color", null, "gradient,texture"],
-  ["theme.texture", "Texture", "select", [["grain", "Subtle grain"], ["grid", "Grid"], ["dots", "Dots"], ["glass", "Glassmorphism"]], "texture"],
-  ["theme.bgImage", "Background photo / texture", "img", null, "image"],
+  ["theme.bgType", "Background type", "select", [["solid", "Solid color"], ["gradient", "Rich gradient"], ["image", "Custom photo"]]],
+  ["theme.gradientPreset", "Gradient style", "select", Object.entries(GRADIENTS).map(([k, v]) => [k, v.label]), "gradient"],
+  ["theme.bg1", "Primary background color", "color", null, "solid,gradient"],
+  ["theme.bg2", "Secondary gradient / mesh color", "color", null, "gradient"],
+  ["theme.bgImage", "Background photo", "img", null, "image"],
   ["theme.dim", "Background dim (0–80%)", "range", [0, 80], "image"],
   ["theme.blur", "Background blur (0–16px)", "range", [0, 16], "image"],
-  ["theme.btnShape", "Button shape", "select", [["pill", "Pill"], ["rounded", "Rounded"], ["sharp", "Sharp square"]]],
-  ["theme.btnFill", "Button style", "select", [["solid", "Solid"], ["outline", "Outline"], ["glass", "Soft glass"], ["shadow", "Hard shadow"]]],
+  ["theme.texture", "Overlay texture", "select", [["none", "None"], ["grain", "Fine noise / grain"], ["grid", "Architectural grid"], ["dots", "Micro dots"], ["stripes", "Diagonal stripes"], ["carbon", "Carbon fiber"], ["mesh", "Soft mesh glow"]]],
+  ["theme.btnShape", "Button shape", "select", [["pill", "Pill"], ["rounded", "Rounded"], ["sharp", "Sharp box"]]],
+  ["theme.btnFill", "Button style", "select", [["solid", "Solid fill"], ["outline", "Outline"], ["glass", "Frosted glass"], ["shadow", "Hard retro shadow"], ["glow", "Soft neon glow"], ["gradbtn", "Gradient fill"]]],
   ["theme.btnLayout", "Button layout", "select", [["stack", "Full-width stack"], ["grid", "2-column grid"]]],
   ["theme.btnColor", "Button color", "color"],
   ["theme.btnText", "Button text color", "color"],
-  ["theme.textColor", "Page text color", "color"],
-  ["theme.font", "Page font", "select", [["sans", "Modern sans"], ["serif", "Editorial serif"], ["mono", "Mono"]]]
+  ["theme.textColor", "Page text color", "color"]
 ];
-const blank = () => ({ slug: "", mode: "profile", published: false, name: "", tagline: "", bio: "", photoUrl: "", bannerUrl: "", galleryTitle: "Gallery", links: [], gallery: [], theme: { ...DT } });
+const blank = () => ({ slug: "", mode: "profile", profileType: "personal", published: false, showReactions: true, name: "", tagline: "", jobTitle: "", company: "", branch: "", bio: "", photoUrl: "", bannerUrl: "", galleryTitle: "Gallery", links: [], gallery: [], theme: { ...DT } });
 let S = blank(), isNew = true, lastMsg = "";
 
-function F([p, label, type, opts, bg]) {
+function F([p, label, type, opts, cond]) {
   const id = "f_" + p.replace(".", "_"); let c;
   if (type === "area") c = `<textarea id="${id}" data-k="${p}" rows="3" class="inp"></textarea>`;
   else if (type === "select") c = `<select id="${id}" data-k="${p}" class="inp">${opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>`;
@@ -338,10 +482,11 @@ function F([p, label, type, opts, bg]) {
   else if (type === "color") c = `<input id="${id}" data-k="${p}" type="color" class="h-10 w-full rounded-lg border border-slate-300 bg-white p-1">`;
   else if (type === "img" || type === "pdf") c = `<div class="flex gap-2"><input id="${id}" data-k="${p}" class="inp" placeholder="https://…"><label class="btn cursor-pointer whitespace-nowrap border border-slate-300 bg-white">Upload<input type="file" hidden data-up="${p}" accept="${type === "pdf" ? "application/pdf" : "image/*"}"></label></div>`;
   else c = `<input id="${id}" data-k="${p}" type="${type}" class="inp">`;
-  return `<div ${bg ? `data-bg="${bg}"` : ""}><label class="lbl" for="${id}">${label}</label>${c}</div>`;
+  const attr = cond ? (cond === "personal" || cond === "business" ? `data-ptype="${cond}"` : `data-bg="${cond}"`) : "";
+  return `<div ${attr}><label class="lbl" for="${id}">${label}</label>${c}</div>`;
 }
 function showLogin(msg = "") {
-  app.innerHTML = `<div class="mx-auto mt-16 max-w-sm rounded-2xl bg-white p-6 shadow"><h1 class="text-xl font-bold">Card Studio admin</h1>
+  app.innerHTML = `<div class="mx-auto mt-16 max-w-sm rounded-2xl bg-white p-6 shadow"><h1 class="text-xl font-bold">Denko Cards Admin</h1>
     <label class="lbl" for="em">Email</label><input id="em" type="email" class="inp" autocomplete="username">
     <label class="lbl" for="pw">Password</label><input id="pw" type="password" class="inp" autocomplete="current-password">
     <p id="err" class="mt-2 min-h-5 text-sm text-red-600">${esc(msg)}</p><button id="go" class="btn mt-2 w-full bg-teal-700 text-white">Sign in</button></div>`;
@@ -349,7 +494,7 @@ function showLogin(msg = "") {
   $("#go").onclick = go; $("#pw").onkeydown = e => e.key === "Enter" && go();
 }
 async function showList() {
-  app.innerHTML = `<div class="mx-auto max-w-3xl p-4"><div class="flex items-center justify-between"><h1 class="text-xl font-bold">Your cards</h1><div class="flex gap-2"><button id="new" class="btn bg-teal-700 text-white">New card</button><button id="out" class="btn border border-slate-300 bg-white">Sign out</button></div></div><div id="list" class="mt-4 space-y-2"><p class="text-slate-500">Loading…</p></div></div>`;
+  app.innerHTML = `<div class="mx-auto max-w-3xl p-4"><div class="flex items-center justify-between"><h1 class="text-xl font-bold">Denko Cards Studio</h1><div class="flex gap-2"><button id="new" class="btn bg-teal-700 text-white">New card</button><button id="out" class="btn border border-slate-300 bg-white">Sign out</button></div></div><div id="list" class="mt-4 space-y-2"><p class="text-slate-500">Loading…</p></div></div>`;
   $("#new").onclick = () => { S = blank(); isNew = true; showEditor(); };
   $("#out").onclick = () => signOut(auth);
   try {
@@ -366,25 +511,41 @@ async function showList() {
 function showEditor() {
   app.innerHTML = `<div class="mx-auto grid max-w-6xl gap-6 p-4 lg:grid-cols-[1fr_390px]"><div>
     <div class="mb-3 flex items-center justify-between"><button id="back" class="text-sm font-semibold text-teal-700">← Back to cards</button></div>
-    <details class="sec" open><summary>Basics</summary>
-      <label class="lbl" for="slug">Card URL slug</label><input id="slug" class="inp" placeholder="kwame-designs" ${isNew ? "" : "disabled"}>
+    <div class="sec"><p class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">One-Click Layout Templates</p>
+      <div class="flex flex-wrap gap-2">${Object.entries(TEMPLATES).map(([k, t]) => `<button type="button" data-tpl="${k}" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-bold hover:bg-teal-50 hover:border-teal-600">${t.label}</button>`).join("")}</div>
+    </div>
+    <details class="sec" open><summary>Profile &amp; Basics</summary>
+      <label class="lbl" for="slug">Card URL slug</label><input id="slug" class="inp" placeholder="dennis-kojo-antwi" ${isNew ? "" : "disabled"}>
       <label class="lbl" for="mode">Card type</label><select id="mode" class="inp">${Object.entries(MODES).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>
       <div id="basic">${BASIC.map(f => F(f)).join("")}</div>
-      <label class="mt-4 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="pub"> Published (visible to anyone with the link)</label></details>
+      <label class="mt-4 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="rxOn"> Show visitor reaction buttons (🔥 ❤️ 👏 🤝)</label>
+      <label class="mt-3 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="pub"> Published (visible to anyone with the link)</label></details>
     <details class="sec" open><summary>Links &amp; contact actions</summary><div id="linkBox" class="mt-3"></div>
       <div class="mt-2 flex gap-2"><select id="addType" class="inp" aria-label="Link type to add">${Object.entries(LT).map(([k, x]) => `<option value="${k}">${x.label}</option>`).join("")}</select><button id="addLink" class="btn whitespace-nowrap bg-teal-700 text-white">Add link</button></div></details>
     <details class="sec"><summary id="modeTitle">Mode details</summary><div id="modeFields"></div></details>
     <details class="sec"><summary>Photo gallery</summary><div id="gtitle">${F(["galleryTitle", "Gallery heading", "text"])}</div>
       <label class="btn mt-3 inline-block cursor-pointer border border-slate-300 bg-white">Upload photos<input id="galUp" type="file" multiple accept="image/*" hidden></label>
       <div id="galBox" class="mt-3"></div></details>
-    <details class="sec"><summary>Theme &amp; layout</summary><div id="theme">${THEME.map(F).join("")}</div></details>
+    <details class="sec" open><summary>Theme, Fonts &amp; Textures</summary><div id="theme">${THEME.map(F).join("")}</div></details>
     <div class="flex flex-wrap gap-2"><button id="save" class="btn bg-teal-700 text-white">Save card</button><button id="copyurl" class="btn border border-slate-300 bg-white">Copy NFC URL</button>${isNew ? "" : `<button id="del" class="btn border border-red-300 bg-white text-red-700">Delete</button>`}</div>
-  </div><div class="lg:sticky lg:top-4 lg:self-start"><p class="mb-2 text-center text-xs font-semibold text-slate-500">LIVE PREVIEW</p><div class="mx-auto w-[360px] max-w-full overflow-hidden rounded-[2rem] border-[10px] border-slate-900 bg-white shadow-lg"><div id="preview" class="h-[640px] overflow-y-auto"></div></div></div></div>`;
+  </div><div class="lg:sticky lg:top-4 lg:self-start"><p class="mb-2 text-center text-xs font-semibold text-slate-500">LIVE PREVIEW</p><div class="mx-auto w-[360px] max-w-full overflow-hidden rounded-[2rem] border-[10px] border-slate-900 bg-white shadow-lg"><div id="preview" class="h-[660px] overflow-y-auto"></div></div></div></div>`;
 
   const draw = () => { const p = $("#preview"), top = p.scrollTop; p.innerHTML = renderCard(S, { h: "100%" }); wireCard(p, S); p.scrollTop = top; };
-  const vis = () => document.querySelectorAll("[data-bg]").forEach(w => w.hidden = !w.dataset.bg.split(",").includes(S.theme.bgType));
+  const vis = () => {
+    document.querySelectorAll("[data-bg]").forEach(w => w.hidden = !w.dataset.bg.split(",").includes(S.theme.bgType));
+    document.querySelectorAll("[data-ptype]").forEach(w => w.hidden = w.dataset.ptype !== (S.profileType || "personal"));
+  };
+  const syncInputs = () => {
+    document.querySelectorAll("[data-k]").forEach(el => { el.value = gp(S, el.dataset.k) ?? ""; });
+    $("#mode").value = S.mode;
+    $("#pub").checked = !!S.published;
+    $("#rxOn").checked = S.showReactions !== false;
+  };
   const bind = root => {
-    root.querySelectorAll("[data-k]").forEach(el => { el.value = gp(S, el.dataset.k) ?? ""; el.oninput = () => { sp(S, el.dataset.k, el.type === "range" ? +el.value : el.value); vis(); draw(); }; });
+    root.querySelectorAll("[data-k]").forEach(el => {
+      el.value = gp(S, el.dataset.k) ?? "";
+      el.oninput = el.onchange = () => { sp(S, el.dataset.k, el.type === "range" ? +el.value : el.value); vis(); draw(); };
+    });
     root.querySelectorAll("[data-up]").forEach(inp => inp.onchange = async () => {
       const f = inp.files[0]; if (!f) return; toast("Uploading…");
       try { const u = await upload(f), p = inp.dataset.up; sp(S, p, u); $("#f_" + p.replace(".", "_")).value = u; draw(); toast("Uploaded. Remember to save."); } catch (e) { toast("Upload failed: " + e.message); }
@@ -392,12 +553,22 @@ function showEditor() {
   };
   const modeFields = () => { $("#modeTitle").textContent = MODES[S.mode] + " details"; $("#modeFields").innerHTML = MF[S.mode].length ? MF[S.mode].map(F).join("") : `<p class="mt-2 text-sm text-slate-500">Links profiles use the Links section above.</p>`; bind($("#modeFields")); };
 
+  /* template buttons */
+  document.querySelectorAll("[data-tpl]").forEach(b => b.onclick = () => {
+    const tpl = TEMPLATES[b.dataset.tpl];
+    S.mode = tpl.mode;
+    S.profileType = tpl.profileType;
+    S.theme = { ...S.theme, ...tpl.theme };
+    modeFields(); syncInputs(); vis(); draw();
+    toast(`Applied "${tpl.label}" template`);
+  });
+
   /* links builder */
   const lb = $("#linkBox");
   const IN = (f, ph, v) => `<input data-f="${f}" aria-label="${esc(ph)}" placeholder="${esc(ph)}" value="${esc(v)}" class="inp mt-2">`;
   const drawLinks = () => {
     lb.innerHTML = S.links.map((l, i) => {
-      const k = LT[l.type]; let x = "";
+      const k = LT[l.type] || LT.custom; let x = "";
       if (l.type === "whatsapp") x = IN("msg", "Pre-filled message (optional)", l.msg || "");
       if (l.type === "vcard") x = IN("email", "Email for contact", l.email || "") + IN("org", "Company", l.org || "") + IN("url", "Website", l.url || "");
       if (l.type === "wifi") x = IN("ssid", "Network name (SSID)", l.ssid || "") + IN("pw", "Password", l.pw || "") + `<select data-f="sec" aria-label="Security" class="inp mt-2">${[["WPA", "WPA/WPA2"], ["WEP", "WEP"], ["nopass", "No password"]].map(([v, t]) => `<option value="${v}"${(l.sec || "WPA") === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
@@ -409,7 +580,7 @@ function showEditor() {
     if (e.type === "input" && (el.tagName === "SELECT" || el.type === "checkbox")) return;
     const l = S.links[+row.dataset.i], old = l.type;
     l[f] = el.type === "checkbox" ? el.checked : el.value;
-    if (f === "type") { if (!l.label || l.label === LT[old].label) l.label = LT[l.type].label; drawLinks(); }
+    if (f === "type") { if (!l.label || l.label === LT[old]?.label) l.label = LT[l.type].label; drawLinks(); }
     draw();
   };
   lb.onclick = e => { const b = e.target.closest("[data-op]"); if (!b) return; const i = +b.closest("[data-i]").dataset.i; b.dataset.op === "del" ? S.links.splice(i, 1) : mv(S.links, i, b.dataset.op === "up" ? -1 : 1); drawLinks(); draw(); };
@@ -429,10 +600,11 @@ function showEditor() {
   };
 
   /* wiring */
-  $("#slug").value = S.slug; $("#mode").value = S.mode; $("#pub").checked = !!S.published;
+  $("#slug").value = S.slug; $("#mode").value = S.mode; $("#pub").checked = !!S.published; $("#rxOn").checked = S.showReactions !== false;
   $("#slug").oninput = e => { S.slug = slugify(e.target.value); };
   $("#mode").onchange = e => { S.mode = e.target.value; modeFields(); draw(); };
   $("#pub").onchange = e => { S.published = e.target.checked; };
+  $("#rxOn").onchange = e => { S.showReactions = e.target.checked; draw(); };
   $("#back").onclick = showList;
   $("#copyurl").onclick = () => !S.slug ? toast("Add a slug first") : !S.published ? toast("Publish and save the card first") : copy(cardUrl(S.slug), "NFC URL copied");
   $("#save").onclick = async () => {
@@ -451,14 +623,14 @@ function showEditor() {
 /* ---------- router ---------- */
 const params = new URLSearchParams(location.search);
 if (params.get("admin") === "true") {
-  document.title = "Card Studio admin"; showLogin();
+  document.title = "Denko Cards Admin"; showLogin();
   onAuthStateChanged(auth, u => {
     if (!u) { const m = lastMsg; lastMsg = ""; return showLogin(m); }
     if (u.uid !== ADMIN_UID) { lastMsg = `This account isn't authorized. Its UID is ${u.uid}.`; return signOut(auth); }
     showList();
   });
 } else if (params.get("card")) showPublic(params.get("card"));
-else app.innerHTML = `<p class="p-10 text-center text-slate-500">Open a card link to view it.</p>`;
+else app.innerHTML = `<div class="p-10 text-center"><h1 class="text-xl font-bold">DENKO CARDS</h1><p class="mt-2 text-slate-500">Tap an NFC card or open a card link to view a profile.</p><div class="mt-5"><a href="${DENKO_WA}" target="_blank" rel="noopener" class="cs-brand-cta">Order Your NFC Card (0597001966)</a></div></div>`;
 </script>
 </body>
 </html>
