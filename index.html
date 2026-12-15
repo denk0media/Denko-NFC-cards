@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Studio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#eef0ec;color:#1b2430;margin:0}
+.inp{width:100%;border:1px solid #cfd5cc;border-radius:.6rem;padding:.5rem .65rem;background:#fff;font-size:.9rem;color:#1b2430}
+.lbl{display:block;font-size:.8rem;font-weight:600;margin:.7rem 0 .25rem;color:#3b4654}
+.btn{border-radius:.7rem;padding:.55rem 1rem;font-weight:600;font-size:.9rem}
+.ibtn{border:1px solid #cfd5cc;border-radius:.5rem;width:2rem;height:2rem;background:#fff;flex:none}
+:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
+.sec{background:#fff;border-radius:1rem;padding:1rem;margin-bottom:1rem;box-shadow:0 1px 2px #0001}
+.sec>summary{font-weight:700;cursor:pointer}
+[hidden]{display:none!important}
+/* ---- card ---- */
+.cs-root{position:relative;overflow:hidden}
+.cs-bg,.cs-bgimg{position:absolute;inset:0;background:var(--bg1)}
+.cs-bg.gradient{background:linear-gradient(160deg,var(--bg1),var(--bg2))}
+.cs-bg.grid{background-image:linear-gradient(var(--tx) 1px,transparent 1px),linear-gradient(90deg,var(--tx) 1px,transparent 1px);background-size:28px 28px}
+.cs-bg.dots{background-image:radial-gradient(var(--tx) 1.5px,transparent 1.5px);background-size:20px 20px}
+.cs-bg.glass{background:radial-gradient(circle at 12% 8%,var(--bg2),transparent 45%),radial-gradient(circle at 92% 78%,var(--bc),transparent 50%),var(--bg1)}
+.cs-bg.grain::after{content:"";position:absolute;inset:0;opacity:.4;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.cs-bgimg{inset:-24px;background-size:cover;background-position:center}
+.cs-in{position:relative;z-index:1;max-width:460px;margin:0 auto;padding-bottom:40px}
+.cs-av{object-fit:cover;border:4px solid var(--bg1);box-shadow:0 4px 16px #0004;display:block}
+.cs-btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:54px;padding:.8rem 1rem;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;box-sizing:border-box;text-align:center}
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cs-grid .cs-btn{flex-direction:column;min-height:88px;gap:.35rem;font-size:.9rem}
+.cs-grid .cs-btn.full{grid-column:1/-1;flex-direction:row;min-height:54px;font-size:1rem}
+.cs-stack{display:flex;flex-direction:column;gap:12px}
+.cs-panel{border-radius:16px;padding:16px;text-align:left;background:var(--tx2);border:1px solid var(--tx);margin:0 20px 16px}
+.cs-gal{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cs-gal button{padding:0;border:0;background:none;border-radius:12px;overflow:hidden;aspect-ratio:1;cursor:zoom-in}
+.cs-gal img{width:100%;height:100%;object-fit:cover;display:block}
+.cs-hero{position:relative;height:280px;background-size:cover;background-position:center}
+.cs-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7),transparent 65%)}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.94);color:#fff;display:flex;flex-direction:column}
+.lb button{font:inherit;cursor:pointer}
+.lb-x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:1.2rem}
+.lb-stage{flex:1;overflow:auto;display:flex;min-height:0}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;cursor:zoom-in}
+.lb-stage img.z{max-width:none;max-height:none;width:220%;cursor:zoom-out}
+.lb-cap{margin:0;padding:8px 16px;text-align:center;font-size:.9rem;min-height:1.4em}
+.lb-nav{display:flex;justify-content:center;align-items:center;gap:18px;padding:0 0 18px}
+.lb-nav button{width:48px;height:48px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:1.6rem}
+.lb.md{align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
+.mbox{background:#fff;color:#1b2430;border-radius:20px;padding:22px;width:min(90vw,340px);text-align:center}
+.mbox button{border:0;border-radius:12px;background:#0f766e;color:#fff;padding:.7rem 1rem;font-weight:600;margin:6px 4px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-full hidden z-[200]" role="status"></div>
+
+<script type="module">
+/* ============================================================
+   CONFIGURATION
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCasw9_xud-YY7BsMMY38APrRU8sSPD5fk",
+  authDomain: "denko-cards.firebaseapp.com",
+  projectId: "denko-cards",
+  storageBucket: "denko-cards.firebasestorage.app",
+  messagingSenderId: "297118927479",
+  appId: "1:297118927479:web:93818b8ffb072f7dc51472"
+};
+const ADMIN_UID = "oVdiZmD7puS6evqxp0UOeBLQP0w2";
+const CLOUD_NAME = "wg7xzjtk";
+const UPLOAD_PRESET = "nfc_cards";
+/* ============================================================ */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const fb = initializeApp(firebaseConfig);
+const auth = getAuth(fb), db = getFirestore(fb);
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const safeUrl = u => { u = String(u || "").trim(); return /^(https?:|mailto:|tel:)/i.test(u) ? u : (u && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(u) ? "https://" + u : ""); };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), 2400); };
+const slugify = s => s.toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+const copy = async (text, msg) => { try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); } toast(msg); };
+const cardUrl = slug => `${location.origin}${location.pathname}?card=${encodeURIComponent(slug)}`;
+const col = (v, f) => /^#[0-9a-f]{6}$/i.test(v) ? v : f;
+const cssUrl = u => encodeURI(u).replace(/'/g, "%27").replace(/\(/g, "%28").replace(/\)/g, "%29");
+const thumb = (u, w) => /res\.cloudinary\.com\/.+\/image\/upload\//.test(u) ? u.replace("/upload/", `/upload/f_auto,q_auto,w_${w}/`) : u;
+const digits = s => String(s || "").replace(/\D/g, "");
+const gp = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
+const sp = (o, p, v) => { const k = p.split("."), l = k.pop(); k.reduce((a, x) => a[x] ??= {}, o)[l] = v; };
+const mv = (a, i, d) => { const j = i + d; if (j >= 0 && j < a.length) [a[i], a[j]] = [a[j], a[i]]; };
+
+/* ---------- icons & link types ---------- */
+const IC = {
+  phone: "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z",
+  whatsapp: "M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.3A8.4 8.4 0 1 1 21 11.5z",
+  contact: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6",
+  mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6",
+  globe: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z",
+  instagram: "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM16 11.4a4 4 0 1 1-7.9 1.2 4 4 0 0 1 7.9-1.2zM17.5 6.5h.01",
+  tiktok: "M9 12a4 4 0 1 0 4 4V3c.5 2.5 2.3 4.2 5 4.5",
+  x: "M4 4l16 16M20 4L4 20",
+  linkedin: "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  youtube: "M2.5 17a24 24 0 0 1 0-10 2.8 2.8 0 0 1 2-2C6.2 4.6 12 4.6 12 4.6s5.8 0 7.5.4a2.8 2.8 0 0 1 2 2 24 24 0 0 1 0 10 2.8 2.8 0 0 1-2 2c-1.7.4-7.5.4-7.5.4s-5.8 0-7.5-.4a2.8 2.8 0 0 1-2-2zM10 15l5-3-5-3z",
+  pin: "M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  wifi: "M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M2 9a15 15 0 0 1 20 0",
+  link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+  menu: "M4 3h12a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2zM8 7h6M8 11h6",
+  check: "M20 6L9 17l-5-5"
+};
+const icon = n => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n] || IC.link}"/></svg>`;
+const LT = {
+  phone: { label: "Call", icon: "phone", ph: "Phone number, e.g. +233501234567" },
+  whatsapp: { label: "WhatsApp", icon: "whatsapp", ph: "WhatsApp number with country code" },
+  vcard: { label: "Save contact", icon: "contact", ph: "Phone number for the contact" },
+  email: { label: "Email", icon: "mail", ph: "name@example.com" },
+  website: { label: "Website", icon: "globe", ph: "https://yoursite.com" },
+  instagram: { label: "Instagram", icon: "instagram", ph: "@handle or profile URL" },
+  tiktok: { label: "TikTok", icon: "tiktok", ph: "@handle or profile URL" },
+  x: { label: "X / Twitter", icon: "x", ph: "@handle or profile URL" },
+  linkedin: { label: "LinkedIn", icon: "linkedin", ph: "Profile URL or username" },
+  youtube: { label: "YouTube", icon: "youtube", ph: "Channel URL or @handle" },
+  maps: { label: "Location", icon: "pin", ph: "Google Maps link or address" },
+  wifi: { label: "Wi-Fi", icon: "wifi", ph: "" },
+  custom: { label: "Link", icon: "link", ph: "https://…" }
+};
+const handle = (v, base) => { v = String(v || "").trim(); if (!v) return ""; return /^https?:|^[\w-]+(\.[\w-]+)+\//i.test(v) ? safeUrl(v) : base + v.replace(/^@/, ""); };
+const waHref = (num, msg) => { num = String(num || "").trim(); if (!num) return ""; const base = /^https?:/i.test(num) ? num : "https://wa.me/" + digits(num); return msg ? base + (base.includes("?") ? "&" : "?") + "text=" + encodeURIComponent(msg) : base; };
+const mapHref = v => { v = String(v || "").trim(); return !v ? "" : /^https?:|^[\w-]+(\.[\w-]+)+\//i.test(v) ? safeUrl(v) : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v); };
+function linkHref(l) {
+  const v = String(l.value || "").trim();
+  switch (l.type) {
+    case "phone": return v ? "tel:" + v.replace(/[^\d+]/g, "") : "";
+    case "whatsapp": return waHref(v, l.msg);
+    case "email": return v ? "mailto:" + v : "";
+    case "instagram": return handle(v, "https://instagram.com/");
+    case "tiktok": return handle(v, "https://tiktok.com/@");
+    case "x": return handle(v, "https://x.com/");
+    case "linkedin": return handle(v, "https://linkedin.com/in/");
+    case "youtube": return handle(v, "https://youtube.com/@");
+    case "maps": return mapHref(v);
+    default: return safeUrl(v);
+  }
+}
+
+/* ---------- theme defaults ---------- */
+const DT = { align: "center", avatarShape: "circle", avatarSize: "md", bgType: "gradient", bg1: "#0f172a", bg2: "#134e4a", texture: "grain", bgImage: "", dim: 35, blur: 0, btnShape: "pill", btnFill: "solid", btnLayout: "stack", btnColor: "#2dd4bf", btnText: "#06322e", textColor: "#f8fafc", font: "sans" };
+const FONTS = { sans: 'system-ui,-apple-system,"Segoe UI",sans-serif', serif: '"Iowan Old Style",Georgia,"Times New Roman",serif', mono: 'ui-monospace,SFMono-Regular,Menlo,monospace' };
+
+/* ---------- overlays (lightbox + modal) ---------- */
+function overlay(inner, opener, cls = "") {
+  const o = document.createElement("div");
+  o.className = "lb " + cls; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.innerHTML = inner;
+  document.body.appendChild(o); document.body.style.overflow = "hidden";
+  const close = () => { o.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", kd); opener?.focus?.(); };
+  const kd = e => {
+    if (e.key === "Escape") return close();
+    if (e.key === "Tab") { const f = [...o.querySelectorAll("button")]; if (!f.length) return; e.preventDefault(); const i = f.indexOf(document.activeElement); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+  };
+  document.addEventListener("keydown", kd);
+  return { o, close };
+}
+function lightbox(items, start, opener) {
+  if (!items.length) return;
+  let i = start, zoom = false, tx = 0;
+  const { o, close } = overlay(`<button class="lb-x" data-x aria-label="Close photo viewer">✕</button><div class="lb-stage"><img alt=""></div><p class="lb-cap"></p><div class="lb-nav"><button data-d="-1" aria-label="Previous photo">‹</button><span class="lb-n" aria-live="polite"></span><button data-d="1" aria-label="Next photo">›</button></div>`, opener);
+  const img = $("img", o), cap = $(".lb-cap", o), n = $(".lb-n", o), st = $(".lb-stage", o);
+  const show = k => { i = (k + items.length) % items.length; zoom = false; img.classList.remove("z"); img.src = thumb(safeUrl(items[i].url), 1600); img.alt = items[i].alt || ""; cap.textContent = items[i].alt || ""; n.textContent = `${i + 1} / ${items.length}`; st.scrollTo(0, 0); };
+  o.onclick = e => {
+    if (e.target.closest("[data-x]")) return close();
+    const b = e.target.closest("[data-d]"); if (b) return show(i + +b.dataset.d);
+    if (e.target === img) { zoom = !zoom; img.classList.toggle("z", zoom); } else if (e.target === st) close();
+  };
+  o.onkeydown = e => { if (e.key === "ArrowRight") show(i + 1); if (e.key === "ArrowLeft") show(i - 1); };
+  st.ontouchstart = e => tx = e.touches[0].clientX;
+  st.ontouchend = e => { const dx = e.changedTouches[0].clientX - tx; if (!zoom && Math.abs(dx) > 60) show(i + (dx < 0 ? 1 : -1)); };
+  show(start); $("[data-x]", o).focus();
+}
+function wifiModal(l, opener) {
+  const open = l.sec === "nopass";
+  const { o, close } = overlay(`<div class="mbox"><h2 style="margin:0 0 8px;font-size:1.2rem">${esc(l.ssid || "Wi-Fi")}</h2>${open ? "<p>Open network, no password.</p>" : `<p style="font-family:ui-monospace,monospace;font-size:1.1rem;word-break:break-all;margin:0 0 6px">${esc(l.pw)}</p><button data-cp>Copy password</button>`}<div id="qr" style="display:flex;justify-content:center;margin-top:14px"></div><button data-x>Close</button></div>`, opener, "md");
+  o.onclick = e => { if (e.target === o || e.target.closest("[data-x]")) close(); if (e.target.closest("[data-cp]")) copy(l.pw || "", "Password copied"); };
+  const q = s => String(s).replace(/([\\;,:"])/g, "\\$1");
+  if (window.QRCode && l.ssid) new QRCode($("#qr", o), { text: `WIFI:T:${open ? "nopass" : l.sec || "WPA"};S:${q(l.ssid)};P:${q(l.pw || "")};;`, width: 180, height: 180 });
+  $("[data-x]", o).focus();
+}
+function vcard(d, l) {
+  const v = s => String(s || "").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
+  const L = ["BEGIN:VCARD", "VERSION:3.0", `FN:${v(d.name)}`, `N:;${v(d.name)};;;`];
+  if (l.org) L.push(`ORG:${v(l.org)}`);
+  if (d.tagline) L.push(`TITLE:${v(d.tagline)}`);
+  if (l.value) L.push(`TEL;TYPE=CELL:${v(l.value)}`);
+  if (l.email) L.push(`EMAIL:${v(l.email)}`);
+  if (safeUrl(l.url)) L.push(`URL:${safeUrl(l.url)}`);
+  if (safeUrl(d.photoUrl)) L.push(`PHOTO;VALUE=URI:${safeUrl(d.photoUrl)}`);
+  L.push("END:VCARD");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/vcard" }));
+  a.download = (slugify(d.name || "") || "contact") + ".vcf"; a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ---------- card renderer (public page + live preview) ---------- */
+function renderCard(d, o = {}) {
+  const t = { ...DT, ...(d.theme || {}) };
+  const bg1 = col(t.bg1, DT.bg1), bg2 = col(t.bg2, DT.bg2), bc = col(t.btnColor, DT.btnColor), bt = col(t.btnText, DT.btnText), tc = col(t.textColor, DT.textColor);
+  const R = { pill: "999px", rounded: "14px", sharp: "0" }[t.btnShape] ?? "999px";
+  const fill = {
+    outline: `border:2px solid ${bc};color:${tc};background:transparent`,
+    glass: `background:${bc}33;border:1px solid ${bc}66;color:${tc};backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)`,
+    shadow: `background:${bc};color:${bt};border:2px solid ${tc};box-shadow:4px 4px 0 ${tc}`
+  }[t.btnFill] || `background:${bc};color:${bt};border:2px solid ${bc}`;
+  const B = (ic, label, attrs, full) => { const tag = attrs.startsWith("href") ? "a" : "button"; return `<${tag} ${attrs}${tag === "a" ? ' target="_blank" rel="noopener"' : ' type="button"'} class="cs-btn${full ? " full" : ""}" style="${fill};border-radius:${R}">${icon(ic)}<span>${esc(label)}</span></${tag}>`; };
+  const panel = (h, txt) => `<div class="cs-panel"><p style="margin:0 0 4px;font-weight:700">${h}</p><p style="margin:0;white-space:pre-line;font-size:.9rem;opacity:.9">${esc(txt)}</p></div>`;
+
+  /* background */
+  let bgL;
+  const bgi = safeUrl(t.bgImage);
+  if (t.bgType === "image" && bgi) bgL = `<div class="cs-bg"></div><div class="cs-bgimg" style="background-image:url('${cssUrl(thumb(bgi, 1400))}');filter:blur(${+t.blur || 0}px)"></div><div style="position:absolute;inset:0;background:rgba(0,0,0,${(+t.dim || 0) / 100})"></div>`;
+  else bgL = `<div class="cs-bg ${t.bgType === "gradient" ? "gradient" : t.bgType === "texture" ? esc(t.texture) : ""}"></div>`;
+
+  /* header */
+  const sz = { sm: 72, md: 96, lg: 128 }[t.avatarSize] || 96, sh = { circle: "50%", rounded: "24%" }[t.avatarShape];
+  const showAv = t.avatarShape !== "hidden", ph = safeUrl(d.photoUrl), bn = safeUrl(d.bannerUrl);
+  const av = !showAv ? "" : ph ? `<img class="cs-av" src="${esc(thumb(ph, 400))}" alt="" style="width:${sz}px;height:${sz}px;border-radius:${sh}">` : `<div class="cs-av" style="width:${sz}px;height:${sz}px;border-radius:${sh};background:${bc};color:${bt};display:flex;align-items:center;justify-content:center;font-size:${sz * .4}px;font-weight:700">${esc((d.name || "?")[0].toUpperCase())}</div>`;
+  const nb = `<h1 style="margin:12px 0 0;font-size:1.6rem;line-height:1.2">${esc(d.name || "Your name")}</h1>${d.tagline ? `<p style="margin:2px 0 0;font-weight:600;opacity:.85">${esc(d.tagline)}</p>` : ""}`;
+  const bio = d.bio ? `<p style="margin:12px 0 0;white-space:pre-line;line-height:1.55;opacity:.9;font-size:.92rem">${esc(d.bio)}</p>` : "";
+  let head;
+  if (t.align === "hero") head = `<header><div class="cs-hero" style="background-color:${bc};${bn ? `background-image:url('${cssUrl(thumb(bn, 1000))}')` : ""}"><div style="position:absolute;left:20px;right:20px;bottom:18px;color:#fff;text-shadow:0 1px 8px #0008">${av ? `<div>${av}</div>` : ""}${nb}</div></div><div style="padding:0 20px 20px">${bio}</div></header>`;
+  else { const c = t.align !== "left"; head = `<header style="text-align:${c ? "center" : "left"}">${bn ? `<div style="height:150px;background:url('${cssUrl(thumb(bn, 1000))}') center/cover;border-radius:0 0 28px 28px"></div>` : ""}<div style="padding:0 20px 20px;margin-top:${bn && showAv ? -sz / 2 : 24}px">${av ? `<div style="${c ? "margin:0 auto;" : ""}width:${sz}px">${av}</div>` : ""}${nb}${bio}</div></header>`; }
+
+  /* mode blocks */
+  let top = "", main = "";
+  const mp = mapHref(d.mapsUrl);
+  if (d.mode === "restaurant") {
+    const dish = safeUrl(d.dishUrl), m = safeUrl(d.menuUrl), wa = waHref(d.orderPhone, d.orderMsg);
+    if (dish) top += `<figure style="margin:0 20px 16px"><img src="${esc(thumb(dish, 900))}" alt="${esc(d.dishCaption || "Featured dish")}" style="width:100%;border-radius:18px;display:block">${d.dishCaption ? `<figcaption style="margin-top:6px;font-size:.85rem;opacity:.8">${esc(d.dishCaption)}</figcaption>` : ""}</figure>`;
+    if (m) main += B("menu", "View menu", `href="${esc(m)}"`, 1);
+    if (wa) main += B("whatsapp", "Order on WhatsApp", `href="${esc(wa)}"`, 1);
+    if (d.hours) top += panel("Opening hours", d.hours);
+    if (d.address) top += panel("Address", d.address);
+    if (mp) main += B("pin", "Open in Google Maps", `href="${esc(mp)}"`, 1);
+  }
+  if (d.mode === "event") {
+    const dt = d.eventDate ? new Date(d.eventDate) : null, ok = dt && !isNaN(dt);
+    top += `<div class="cs-panel"><p style="margin:0;font-size:1.2rem;font-weight:700">${esc(d.eventTitle || d.name)}</p>${ok ? `<p style="margin:8px 0 0;font-weight:600">${esc(dt.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }))}<br>${esc(dt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }))}</p>` : ""}${d.venue ? `<p style="margin:8px 0 0">${esc(d.venue)}</p>` : ""}${d.dressCode ? `<p style="margin:8px 0 0;font-size:.9rem;opacity:.85">Dress code: <b>${esc(d.dressCode)}</b></p>` : ""}</div>`;
+    if (safeUrl(d.rsvpUrl)) main += B("check", "RSVP", `href="${esc(safeUrl(d.rsvpUrl))}"`, 1);
+    if (mp) main += B("pin", "Venue on Google Maps", `href="${esc(mp)}"`, 1);
+  }
+
+  /* links */
+  const lk = (d.links || []).map((l, i) => {
+    const k = LT[l.type]; if (!k || l.on === false) return "";
+    const lab = l.label || k.label;
+    if (l.type === "vcard" || l.type === "wifi") return B(k.icon, lab, `data-act="${l.type}" data-i="${i}"`);
+    const h = linkHref(l); return h ? B(k.icon, lab, `href="${esc(h)}"`) : "";
+  }).join("");
+
+  /* gallery */
+  const g = (d.gallery || []).filter(x => safeUrl(x.url));
+  const gal = g.length ? `<section aria-label="Photo gallery" style="padding:0 20px;margin-top:24px"><h2 style="font-size:1rem;margin:0 0 10px">${esc(d.galleryTitle || "Gallery")}</h2><div class="cs-gal">${g.map((x, i) => `<button type="button" data-act="gal" data-i="${i}" aria-label="${esc("Open photo: " + (x.alt || "Photo " + (i + 1)))}"><img src="${esc(thumb(safeUrl(x.url), 500))}" alt="${esc(x.alt || "")}" loading="lazy"></button>`).join("")}</div></section>` : "";
+
+  return `<div class="cs-root" style="min-height:${o.h || "100vh"};font-family:${FONTS[t.font] || FONTS.sans};color:${tc};--bg1:${bg1};--bg2:${bg2};--bc:${bc};--tx:${tc}26;--tx2:${tc}12">${bgL}<div class="cs-in">${head}${top}<div class="${t.btnLayout === "grid" ? "cs-grid" : "cs-stack"}" style="padding:0 20px">${main}${lk}</div>${gal}</div></div>`;
+}
+function wireCard(root, d) {
+  root.onclick = e => {
+    const el = e.target.closest("[data-act]"); if (!el) return;
+    const a = el.dataset.act, i = +el.dataset.i;
+    if (a === "vcard") vcard(d, d.links[i]);
+    if (a === "wifi") wifiModal(d.links[i], el);
+    if (a === "gal") lightbox((d.gallery || []).filter(x => safeUrl(x.url)), i, el);
+  };
+}
+
+/* ---------- public view ---------- */
+async function showPublic(slug) {
+  app.innerHTML = `<p class="p-10 text-center text-slate-500">Loading…</p>`;
+  try {
+    const snap = await getDoc(doc(db, "cards", slug));
+    if (!snap.exists() || snap.data().published !== true) throw 0;
+    const d = snap.data();
+    document.title = d.name || "Card";
+    document.body.style.background = col(d.theme?.bg1, DT.bg1);
+    app.innerHTML = renderCard(d); wireCard(app, d);
+  } catch { app.innerHTML = `<div class="p-10 text-center"><h1 class="text-xl font-bold">Card not found</h1><p class="mt-2 text-slate-500">This link may be unpublished or mistyped.</p></div>`; }
+}
+
+/* ---------- Cloudinary ---------- */
+async function upload(file) {
+  const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", UPLOAD_PRESET);
+  const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`, { method: "POST", body: fd });
+  const j = await r.json();
+  if (!r.ok || !j.secure_url) throw new Error(j.error?.message || "Upload failed");
+  return j.secure_url;
+}
+
+/* ---------- admin ---------- */
+const MODES = { profile: "Links profile", restaurant: "Restaurant menu", event: "Event / wedding" };
+const BASIC = [["name", "Display name", "text"], ["tagline", "Tagline / job title", "text"], ["bio", "Bio", "area"], ["photoUrl", "Profile photo / logo", "img"], ["bannerUrl", "Banner / hero photo", "img"]];
+const MF = {
+  profile: [],
+  restaurant: [["menuUrl", "Menu URL (or upload a PDF)", "pdf"], ["orderPhone", "WhatsApp number (with country code) or wa.me link", "text"], ["orderMsg", "Pre-filled order message (optional)", "area"], ["dishUrl", "Featured dish / promo photo", "img"], ["dishCaption", "Dish caption (also used as alt text)", "text"], ["hours", "Opening hours", "area"], ["address", "Address", "text"], ["mapsUrl", "Google Maps link or address", "text"]],
+  event: [["eventTitle", "Event title", "text"], ["eventDate", "Date and time", "datetime-local"], ["venue", "Venue", "text"], ["dressCode", "Dress code", "text"], ["rsvpUrl", "RSVP link", "text"], ["mapsUrl", "Venue Google Maps link or address", "text"]]
+};
+const THEME = [
+  ["theme.align", "Header layout", "select", [["center", "Centered"], ["left", "Left-aligned"], ["hero", "Banner hero"]]],
+  ["theme.avatarShape", "Avatar shape", "select", [["circle", "Circle"], ["rounded", "Rounded square"], ["hidden", "Hidden"]]],
+  ["theme.avatarSize", "Avatar size", "select", [["sm", "Small"], ["md", "Medium"], ["lg", "Large"]]],
+  ["theme.bgType", "Background", "select", [["solid", "Solid color"], ["gradient", "Gradient"], ["texture", "Built-in texture"], ["image", "Custom photo"]]],
+  ["theme.bg1", "Background color", "color"],
+  ["theme.bg2", "Second color (gradient, glass)", "color", null, "gradient,texture"],
+  ["theme.texture", "Texture", "select", [["grain", "Subtle grain"], ["grid", "Grid"], ["dots", "Dots"], ["glass", "Glassmorphism"]], "texture"],
+  ["theme.bgImage", "Background photo / texture", "img", null, "image"],
+  ["theme.dim", "Background dim (0–80%)", "range", [0, 80], "image"],
+  ["theme.blur", "Background blur (0–16px)", "range", [0, 16], "image"],
+  ["theme.btnShape", "Button shape", "select", [["pill", "Pill"], ["rounded", "Rounded"], ["sharp", "Sharp square"]]],
+  ["theme.btnFill", "Button style", "select", [["solid", "Solid"], ["outline", "Outline"], ["glass", "Soft glass"], ["shadow", "Hard shadow"]]],
+  ["theme.btnLayout", "Button layout", "select", [["stack", "Full-width stack"], ["grid", "2-column grid"]]],
+  ["theme.btnColor", "Button color", "color"],
+  ["theme.btnText", "Button text color", "color"],
+  ["theme.textColor", "Page text color", "color"],
+  ["theme.font", "Page font", "select", [["sans", "Modern sans"], ["serif", "Editorial serif"], ["mono", "Mono"]]]
+];
+const blank = () => ({ slug: "", mode: "profile", published: false, name: "", tagline: "", bio: "", photoUrl: "", bannerUrl: "", galleryTitle: "Gallery", links: [], gallery: [], theme: { ...DT } });
+let S = blank(), isNew = true, lastMsg = "";
+
+function F([p, label, type, opts, bg]) {
+  const id = "f_" + p.replace(".", "_"); let c;
+  if (type === "area") c = `<textarea id="${id}" data-k="${p}" rows="3" class="inp"></textarea>`;
+  else if (type === "select") c = `<select id="${id}" data-k="${p}" class="inp">${opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select>`;
+  else if (type === "range") c = `<input id="${id}" data-k="${p}" type="range" min="${opts[0]}" max="${opts[1]}" class="w-full">`;
+  else if (type === "color") c = `<input id="${id}" data-k="${p}" type="color" class="h-10 w-full rounded-lg border border-slate-300 bg-white p-1">`;
+  else if (type === "img" || type === "pdf") c = `<div class="flex gap-2"><input id="${id}" data-k="${p}" class="inp" placeholder="https://…"><label class="btn cursor-pointer whitespace-nowrap border border-slate-300 bg-white">Upload<input type="file" hidden data-up="${p}" accept="${type === "pdf" ? "application/pdf" : "image/*"}"></label></div>`;
+  else c = `<input id="${id}" data-k="${p}" type="${type}" class="inp">`;
+  return `<div ${bg ? `data-bg="${bg}"` : ""}><label class="lbl" for="${id}">${label}</label>${c}</div>`;
+}
+function showLogin(msg = "") {
+  app.innerHTML = `<div class="mx-auto mt-16 max-w-sm rounded-2xl bg-white p-6 shadow"><h1 class="text-xl font-bold">Card Studio admin</h1>
+    <label class="lbl" for="em">Email</label><input id="em" type="email" class="inp" autocomplete="username">
+    <label class="lbl" for="pw">Password</label><input id="pw" type="password" class="inp" autocomplete="current-password">
+    <p id="err" class="mt-2 min-h-5 text-sm text-red-600">${esc(msg)}</p><button id="go" class="btn mt-2 w-full bg-teal-700 text-white">Sign in</button></div>`;
+  const go = async () => { try { await signInWithEmailAndPassword(auth, $("#em").value, $("#pw").value); } catch { $("#err").textContent = "Sign-in failed. Check your email and password."; } };
+  $("#go").onclick = go; $("#pw").onkeydown = e => e.key === "Enter" && go();
+}
+async function showList() {
+  app.innerHTML = `<div class="mx-auto max-w-3xl p-4"><div class="flex items-center justify-between"><h1 class="text-xl font-bold">Your cards</h1><div class="flex gap-2"><button id="new" class="btn bg-teal-700 text-white">New card</button><button id="out" class="btn border border-slate-300 bg-white">Sign out</button></div></div><div id="list" class="mt-4 space-y-2"><p class="text-slate-500">Loading…</p></div></div>`;
+  $("#new").onclick = () => { S = blank(); isNew = true; showEditor(); };
+  $("#out").onclick = () => signOut(auth);
+  try {
+    const rows = (await getDocs(collection(db, "cards"))).docs.map(x => ({ id: x.id, ...x.data() }));
+    $("#list").innerHTML = rows.length ? rows.map(r => `<button data-id="${esc(r.id)}" class="flex w-full items-center justify-between rounded-xl bg-white p-4 text-left shadow-sm"><span><span class="font-semibold">${esc(r.name || r.id)}</span><span class="block text-xs text-slate-500">?card=${esc(r.id)}</span></span><span class="rounded-full px-2 py-1 text-xs ${r.published ? "bg-teal-100 text-teal-800" : "bg-slate-200 text-slate-600"}">${r.published ? "Published" : "Draft"}</span></button>`).join("") : `<p class="text-slate-500">No cards yet. Create your first one.</p>`;
+    $("#list").querySelectorAll("[data-id]").forEach(b => b.onclick = () => {
+      const r = rows.find(x => x.id === b.dataset.id); delete r.updatedAt; delete r.id;
+      S = { ...blank(), ...r, slug: b.dataset.id, mode: MODES[r.mode] ? r.mode : "profile", theme: { ...DT, ...(r.theme || {}) }, links: r.links || [], gallery: r.gallery || [] };
+      isNew = false; showEditor();
+    });
+  } catch (e) { $("#list").innerHTML = `<p class="text-red-600">Could not load cards: ${esc(e.message)}</p>`; }
+}
+
+function showEditor() {
+  app.innerHTML = `<div class="mx-auto grid max-w-6xl gap-6 p-4 lg:grid-cols-[1fr_390px]"><div>
+    <div class="mb-3 flex items-center justify-between"><button id="back" class="text-sm font-semibold text-teal-700">← Back to cards</button></div>
+    <details class="sec" open><summary>Basics</summary>
+      <label class="lbl" for="slug">Card URL slug</label><input id="slug" class="inp" placeholder="kwame-designs" ${isNew ? "" : "disabled"}>
+      <label class="lbl" for="mode">Card type</label><select id="mode" class="inp">${Object.entries(MODES).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>
+      <div id="basic">${BASIC.map(f => F(f)).join("")}</div>
+      <label class="mt-4 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" id="pub"> Published (visible to anyone with the link)</label></details>
+    <details class="sec" open><summary>Links &amp; contact actions</summary><div id="linkBox" class="mt-3"></div>
+      <div class="mt-2 flex gap-2"><select id="addType" class="inp" aria-label="Link type to add">${Object.entries(LT).map(([k, x]) => `<option value="${k}">${x.label}</option>`).join("")}</select><button id="addLink" class="btn whitespace-nowrap bg-teal-700 text-white">Add link</button></div></details>
+    <details class="sec"><summary id="modeTitle">Mode details</summary><div id="modeFields"></div></details>
+    <details class="sec"><summary>Photo gallery</summary><div id="gtitle">${F(["galleryTitle", "Gallery heading", "text"])}</div>
+      <label class="btn mt-3 inline-block cursor-pointer border border-slate-300 bg-white">Upload photos<input id="galUp" type="file" multiple accept="image/*" hidden></label>
+      <div id="galBox" class="mt-3"></div></details>
+    <details class="sec"><summary>Theme &amp; layout</summary><div id="theme">${THEME.map(F).join("")}</div></details>
+    <div class="flex flex-wrap gap-2"><button id="save" class="btn bg-teal-700 text-white">Save card</button><button id="copyurl" class="btn border border-slate-300 bg-white">Copy NFC URL</button>${isNew ? "" : `<button id="del" class="btn border border-red-300 bg-white text-red-700">Delete</button>`}</div>
+  </div><div class="lg:sticky lg:top-4 lg:self-start"><p class="mb-2 text-center text-xs font-semibold text-slate-500">LIVE PREVIEW</p><div class="mx-auto w-[360px] max-w-full overflow-hidden rounded-[2rem] border-[10px] border-slate-900 bg-white shadow-lg"><div id="preview" class="h-[640px] overflow-y-auto"></div></div></div></div>`;
+
+  const draw = () => { const p = $("#preview"), top = p.scrollTop; p.innerHTML = renderCard(S, { h: "100%" }); wireCard(p, S); p.scrollTop = top; };
+  const vis = () => document.querySelectorAll("[data-bg]").forEach(w => w.hidden = !w.dataset.bg.split(",").includes(S.theme.bgType));
+  const bind = root => {
+    root.querySelectorAll("[data-k]").forEach(el => { el.value = gp(S, el.dataset.k) ?? ""; el.oninput = () => { sp(S, el.dataset.k, el.type === "range" ? +el.value : el.value); vis(); draw(); }; });
+    root.querySelectorAll("[data-up]").forEach(inp => inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return; toast("Uploading…");
+      try { const u = await upload(f), p = inp.dataset.up; sp(S, p, u); $("#f_" + p.replace(".", "_")).value = u; draw(); toast("Uploaded. Remember to save."); } catch (e) { toast("Upload failed: " + e.message); }
+    });
+  };
+  const modeFields = () => { $("#modeTitle").textContent = MODES[S.mode] + " details"; $("#modeFields").innerHTML = MF[S.mode].length ? MF[S.mode].map(F).join("") : `<p class="mt-2 text-sm text-slate-500">Links profiles use the Links section above.</p>`; bind($("#modeFields")); };
+
+  /* links builder */
+  const lb = $("#linkBox");
+  const IN = (f, ph, v) => `<input data-f="${f}" aria-label="${esc(ph)}" placeholder="${esc(ph)}" value="${esc(v)}" class="inp mt-2">`;
+  const drawLinks = () => {
+    lb.innerHTML = S.links.map((l, i) => {
+      const k = LT[l.type]; let x = "";
+      if (l.type === "whatsapp") x = IN("msg", "Pre-filled message (optional)", l.msg || "");
+      if (l.type === "vcard") x = IN("email", "Email for contact", l.email || "") + IN("org", "Company", l.org || "") + IN("url", "Website", l.url || "");
+      if (l.type === "wifi") x = IN("ssid", "Network name (SSID)", l.ssid || "") + IN("pw", "Password", l.pw || "") + `<select data-f="sec" aria-label="Security" class="inp mt-2">${[["WPA", "WPA/WPA2"], ["WEP", "WEP"], ["nopass", "No password"]].map(([v, t]) => `<option value="${v}"${(l.sec || "WPA") === v ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+      return `<div data-i="${i}" class="mb-3 rounded-xl border border-slate-200 p-3"><div class="flex items-center gap-1.5"><span class="text-teal-700">${icon(k.icon)}</span><select data-f="type" aria-label="Link type" class="inp flex-1">${Object.entries(LT).map(([v, y]) => `<option value="${v}"${v === l.type ? " selected" : ""}>${y.label}</option>`).join("")}</select><button type="button" data-op="up" class="ibtn" aria-label="Move up">↑</button><button type="button" data-op="down" class="ibtn" aria-label="Move down">↓</button><button type="button" data-op="del" class="ibtn" aria-label="Delete link">✕</button></div>${IN("label", "Button label", l.label || "")}${l.type === "wifi" ? "" : IN("value", k.ph, l.value || "")}${x}<label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" data-f="on"${l.on !== false ? " checked" : ""}> Show this link</label></div>`;
+    }).join("") || `<p class="text-sm text-slate-500">No links yet. Pick a type below and add one.</p>`;
+  };
+  lb.oninput = lb.onchange = e => {
+    const el = e.target, row = el.closest("[data-i]"), f = el.dataset.f; if (!row || !f) return;
+    if (e.type === "input" && (el.tagName === "SELECT" || el.type === "checkbox")) return;
+    const l = S.links[+row.dataset.i], old = l.type;
+    l[f] = el.type === "checkbox" ? el.checked : el.value;
+    if (f === "type") { if (!l.label || l.label === LT[old].label) l.label = LT[l.type].label; drawLinks(); }
+    draw();
+  };
+  lb.onclick = e => { const b = e.target.closest("[data-op]"); if (!b) return; const i = +b.closest("[data-i]").dataset.i; b.dataset.op === "del" ? S.links.splice(i, 1) : mv(S.links, i, b.dataset.op === "up" ? -1 : 1); drawLinks(); draw(); };
+  $("#addLink").onclick = () => { const type = $("#addType").value; S.links.push({ type, label: LT[type].label, value: "", on: true }); drawLinks(); draw(); };
+
+  /* gallery builder */
+  const gb = $("#galBox");
+  const drawGal = () => {
+    gb.innerHTML = S.gallery.map((g, i) => `<div data-i="${i}" class="mb-2 flex items-start gap-2"><img src="${esc(thumb(g.url, 120))}" alt="" class="h-16 w-16 flex-none rounded-lg object-cover"><div class="flex-1"><input data-f="alt" class="inp" aria-label="Alt text" placeholder="Describe this photo (alt text)" value="${esc(g.alt)}"></div><div class="flex flex-col gap-1"><button type="button" data-op="up" class="ibtn" aria-label="Move up">↑</button><button type="button" data-op="down" class="ibtn" aria-label="Move down">↓</button></div><button type="button" data-op="del" class="ibtn" aria-label="Remove photo">✕</button></div>`).join("");
+  };
+  gb.oninput = e => { const row = e.target.closest("[data-i]"); if (row && e.target.dataset.f) { S.gallery[+row.dataset.i].alt = e.target.value; draw(); } };
+  gb.onclick = e => { const b = e.target.closest("[data-op]"); if (!b) return; const i = +b.closest("[data-i]").dataset.i; b.dataset.op === "del" ? S.gallery.splice(i, 1) : mv(S.gallery, i, b.dataset.op === "up" ? -1 : 1); drawGal(); draw(); };
+  $("#galUp").onchange = async e => {
+    const fs = [...e.target.files];
+    for (const [n, f] of fs.entries()) { toast(`Uploading ${n + 1}/${fs.length}…`); try { S.gallery.push({ url: await upload(f), alt: "" }); } catch (x) { toast("Upload failed: " + x.message); } }
+    e.target.value = ""; drawGal(); draw(); toast("Photos added. Add alt text, then save.");
+  };
+
+  /* wiring */
+  $("#slug").value = S.slug; $("#mode").value = S.mode; $("#pub").checked = !!S.published;
+  $("#slug").oninput = e => { S.slug = slugify(e.target.value); };
+  $("#mode").onchange = e => { S.mode = e.target.value; modeFields(); draw(); };
+  $("#pub").onchange = e => { S.published = e.target.checked; };
+  $("#back").onclick = showList;
+  $("#copyurl").onclick = () => !S.slug ? toast("Add a slug first") : !S.published ? toast("Publish and save the card first") : copy(cardUrl(S.slug), "NFC URL copied");
+  $("#save").onclick = async () => {
+    const slug = slugify(S.slug); if (!slug) return toast("Add a URL slug");
+    try {
+      if (isNew && (await getDoc(doc(db, "cards", slug))).exists()) return toast("That slug is taken");
+      S.slug = slug; await setDoc(doc(db, "cards", slug), { ...S, updatedAt: serverTimestamp() });
+      isNew = false; $("#slug").disabled = true; toast("Saved");
+    } catch (e) { toast("Save failed: " + e.message); }
+  };
+  if ($("#del")) $("#del").onclick = async () => { if (!confirm(`Delete "${S.slug}"? This can't be undone.`)) return; try { await deleteDoc(doc(db, "cards", S.slug)); toast("Deleted"); showList(); } catch (e) { toast("Delete failed: " + e.message); } };
+  bind($("#basic")); bind($("#gtitle")); bind($("#theme"));
+  modeFields(); drawLinks(); drawGal(); vis(); draw();
+}
+
+/* ---------- router ---------- */
+const params = new URLSearchParams(location.search);
+if (params.get("admin") === "true") {
+  document.title = "Card Studio admin"; showLogin();
+  onAuthStateChanged(auth, u => {
+    if (!u) { const m = lastMsg; lastMsg = ""; return showLogin(m); }
+    if (u.uid !== ADMIN_UID) { lastMsg = `This account isn't authorized. Its UID is ${u.uid}.`; return signOut(auth); }
+    showList();
+  });
+} else if (params.get("card")) showPublic(params.get("card"));
+else app.innerHTML = `<p class="p-10 text-center text-slate-500">Open a card link to view it.</p>`;
+</script>
+</body>
+</html>
